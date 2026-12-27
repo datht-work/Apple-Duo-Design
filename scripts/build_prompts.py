@@ -37,14 +37,19 @@ PACK_MANIFEST: List[Tuple[str, str | None, List[str]]] = [
         [
             "hig-summary.md",
             "screen-spec-template.md",
+            "design-system-guide.md",
+            "vertical-rail-design-guide.md",
+            "figma-handoff-guide.md",
             "pm-checklist.md",
             "prd-template.md",
+            "analytics-tracking-plan.md",
             "user-stories-catalog.md",
             "competitive-analysis.md",
             "app-category-guide.md",
             "visual-patterns.md",
             "audit-report-template.md",
             "engineering-handoff.md",
+            "code-audit-guide.md",
             "qa-testing-guide.md",
         ],
     ),
@@ -56,6 +61,8 @@ PACK_MANIFEST: List[Tuple[str, str | None, List[str]]] = [
         [
             "screen-spec-template.md",
             "hig-summary.md",
+            "design-system-guide.md",
+            "vertical-rail-design-guide.md",
             "visual-patterns.md",
             "app-category-guide.md",
         ],
@@ -63,13 +70,14 @@ PACK_MANIFEST: List[Tuple[str, str | None, List[str]]] = [
     (
         "prompts/pm-pack.md",
         "> **Active Role Pack: Product Manager (PM Mode)**\n"
-        "> Default to Track 2 (Phase 0–4: Audit → PRD → User Stories → Phasing Roadmap).\n",
+        "> Default to Track 2 (Phase 0–4: Audit → PRD → Telemetry → User Stories → Phasing Roadmap).\n",
         [
             "hig-summary.md",
             "app-category-guide.md",
             "pm-checklist.md",
             "audit-report-template.md",
             "prd-template.md",
+            "analytics-tracking-plan.md",
             "user-stories-catalog.md",
             "competitive-analysis.md",
             "visual-patterns.md",
@@ -79,10 +87,13 @@ PACK_MANIFEST: List[Tuple[str, str | None, List[str]]] = [
     (
         "prompts/design-pack.md",
         "> **Active Role Pack: UX/UI Designer (Design Mode)**\n"
-        "> Default to Track 3 (Outer-first audit, 5-Pose layouts, Vertical Side Rail "
-        "& iconography, Split View / Arrangement View specs, and Figma handoff notes).\n",
+        "> Default to Track 3 (Outer-first audit, Adaptive Tokens, 5-Pose layouts, "
+        "Vertical Side Rail & iconography, Split/Arrangement views, and Figma handoff).\n",
         [
             "hig-summary.md",
+            "design-system-guide.md",
+            "vertical-rail-design-guide.md",
+            "figma-handoff-guide.md",
             "visual-patterns.md",
             "app-category-guide.md",
             "screen-spec-template.md",
@@ -97,6 +108,9 @@ PACK_MANIFEST: List[Tuple[str, str | None, List[str]]] = [
         [
             "hig-summary.md",
             "engineering-handoff.md",
+            "code-audit-guide.md",
+            "design-system-guide.md",
+            "analytics-tracking-plan.md",
             "screen-spec-template.md",
             "visual-patterns.md",
             "qa-testing-guide.md",

@@ -135,11 +135,23 @@ Màn hình [Tên màn hình] trong app Native iOS của team đang nhúng [WKWeb
 Hãy rà soát các rủi ro đặc thù trên iPhone Duo (dynamic window resize, safe area / fold insets, orientation lock, tương tác với Vertical Side Rail native) và đề xuất giải pháp khắc phục tối thiểu rủi ro nhất cho Phase A.
 ```
 
+### 11. Triage kết quả `duo_code_audit.py` thành danh sách Refactor Tickets
+> **Đính kèm**: File báo cáo Markdown sinh ra từ `python3 scripts/duo_code_audit.py /path/to/repo`.
+
+```text
+[Dev Mode]
+Đây là báo cáo quét tự động từ duo_code_audit.py trên codebase thực tế của team.
+Hãy:
+1. Nhóm các lỗi theo module/màn hình ưu tiên cao nhất cho Phase A (Launch-Ready) vs Phase B.
+2. Đề xuất kế hoạch tách thành các PR nhỏ, an toàn, ít xung đột nhất (ước lượng effort S/M/L).
+3. Liệt kê các event Telemetry tối thiểu (theo analytics-tracking-plan.md) cần gắn kèm trong đợt refactor này.
+```
+
 ---
 
 ## 🧪 QA Prompts
 
-### 11. Tạo Test Plan cho 1 PR / Màn hình vừa code xong
+### 12. Tạo Test Plan cho 1 PR / Màn hình vừa code xong
 > **Đính kèm**: Mô tả PR hoặc Screen Transformation Spec.
 
 ```text
@@ -151,7 +163,7 @@ Dựa trên PR / Spec của màn hình [Tên màn hình], hãy tạo bảng Test
 - Edge Cases (Split View đa nhiệm với app khác, Dark Mode, nhận notification lúc đang mở máy).
 ```
 
-### 12. Triage danh sách Bug tìm thấy trên iPhone Duo Simulator
+### 13. Triage danh sách Bug tìm thấy trên iPhone Duo Simulator
 > **Đính kèm**: Danh sách mô tả bug hoặc ảnh lỗi.
 
 ```text

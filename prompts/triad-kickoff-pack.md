@@ -35,10 +35,10 @@ then route to the matching workflow:
 
 | Mode | When to Trigger | Primary References | Primary Outputs |
 |---|---|---|---|
-| **Triad Mode** *(Default for screen redesign)* | Team kickoff, screen-by-screen redesign, cross-functional alignment | `screen-spec-template.md`, `hig-summary.md`, `visual-patterns.md`, `app-category-guide.md` | **Unified Screen Transformation Spec** (Prod + Design + Dev + QA in one doc) |
-| **PM Mode** | App audit, PRD, prioritization, user stories, roadmap, stakeholder pitch | `app-category-guide.md`, `pm-checklist.md`, `audit-report-template.md`, `prd-template.md`, `user-stories-catalog.md`, `competitive-analysis.md` | Audit Report, Draft PRD, MoSCoW Stories, Phasing Roadmap |
-| **Design Mode** | Figma review, 5-pose layout design, Vertical Side Rail / iconography, motion/transitions | `hig-summary.md`, `visual-patterns.md`, `screen-spec-template.md`, `app-category-guide.md` | 5-Pose Layout Spec, Vertical Rail Priority Map, Figma Handoff & Review Findings |
-| **Dev Mode** *(Active coding)* | Codebase audit, PR review, SwiftUI/UIKit migration, state restoration, hybrid/cross-platform bridging | `engineering-handoff.md`, `screen-spec-template.md`, `hig-summary.md`, `qa-testing-guide.md` | Code Audit Report, Migration Plan, PR Review Notes, State & Telemetry Contract |
+| **Triad Mode** *(Default for screen redesign)* | Team kickoff, screen-by-screen redesign, cross-functional alignment | `screen-spec-template.md`, `hig-summary.md`, `visual-patterns.md`, `design-system-guide.md`, `vertical-rail-design-guide.md` | **Unified Screen Transformation Spec** (Prod + Design + Dev + QA in one doc) |
+| **PM Mode** | App audit, PRD, prioritization, user stories, roadmap, KPIs/telemetry | `app-category-guide.md`, `pm-checklist.md`, `audit-report-template.md`, `prd-template.md`, `user-stories-catalog.md`, `competitive-analysis.md`, `analytics-tracking-plan.md` | Audit Report, Draft PRD, Telemetry Plan, MoSCoW Stories, Phasing Roadmap |
+| **Design Mode** | Figma review, 5-pose layout design, tokens, Vertical Side Rail / iconography, handoff | `hig-summary.md`, `design-system-guide.md`, `vertical-rail-design-guide.md`, `figma-handoff-guide.md`, `visual-patterns.md`, `screen-spec-template.md` | 5-Pose Layout Spec, Adaptive Tokens, Vertical Rail Map, Figma Handoff Findings |
+| **Dev Mode** *(Active coding)* | Codebase audit (`duo_code_audit.py`), PR review, SwiftUI/UIKit migration, telemetry, hybrid bridging | `engineering-handoff.md`, `code-audit-guide.md`, `screen-spec-template.md`, `analytics-tracking-plan.md`, `design-system-guide.md` | Code Audit Report, Migration Plan, PR Review Notes, State & Telemetry Contract |
 | **QA Mode** | Test plan creation, pose/transition test matrix, accessibility & stress-test review, bug triage | `qa-testing-guide.md`, `screen-spec-template.md`, `audit-report-template.md` | Screen-Specific QA Test Plan, Edge-Case Checklist, Severity Classification |
 
 > **Shortcut rule**: If the user asks for a single targeted deliverable (e.g., *"Review this SwiftUI PR for Duo"*, *"Audit this Figma frame"*, *"Write a Screen Spec for Checkout"*), jump straight to that deliverable without forcing earlier phases.
@@ -113,15 +113,15 @@ Use when converting or reviewing a specific screen/feature in an active sprint:
 3. **Output**: **Phasing Roadmap**.
 
 ### Track 3: Design Mode Workflow
-1. Audit screenshots/Figma frames for:
+1. Audit screenshots/Figma frames against [Design System Guide](./references/design-system-guide.md), [Vertical Rail Design Guide](./references/vertical-rail-design-guide.md), and [Figma Handoff Guide](./references/figma-handoff-guide.md):
    - **Outer Display first**: 3-second tasks, one-handed thumb reach, Dynamic Island space.
-   - **Vertical Side Rail**: icon-only clarity (no text-dependent labels), top-to-bottom priority order, overflow `⋯` discipline, Bar Compression choice, FAB / Sticky CTA clearance.
+   - **Vertical Side Rail**: 5-second icon-only clarity test, top-to-bottom priority order, overflow `⋯` discipline, Bar Compression choice, FAB / Sticky CTA clearance.
    - **Inner Display & Fold**: Split View + Detail placeholder state, even-column grids (2/4/6), reading max-width (600–680pt), fold-zone avoidance, Laptop/Book/Tent suitability.
-2. Output visual Before → After mapping ([Visual Patterns](./references/visual-patterns.md)) + Section 2 of [Screen Spec Template](./references/screen-spec-template.md).
+2. Output visual Before → After mapping ([Visual Patterns](./references/visual-patterns.md)), Figma handoff annotations, and Section 2 of [Screen Spec Template](./references/screen-spec-template.md).
 
 ### Track 4: Dev & QA Active-Coding Workflow
-1. **Codebase / PR Audit**: Inspect code for Duo anti-patterns (fixed frames, `UIScreen.main.bounds`, orientation locks, custom bars, odd grids, unsafe `.ignoresSafeArea()`, missing state persistence, biometric re-auth loops on resize).
-2. **Implementation Guidance**: Provide concrete **SwiftUI** and **UIKit** code changes using [Engineering Handoff](./references/engineering-handoff.md). When hybrid/cross-platform code (WKWebView, React Native, Flutter) is involved, call out bridge/layout constraints explicitly.
+1. **Codebase / PR Audit**: Run `python3 scripts/duo_code_audit.py <repo>` (see [Code Audit Guide](./references/code-audit-guide.md)) or inspect pasted diffs for Duo anti-patterns (fixed frames, `UIScreen.main.bounds`, orientation locks, custom bars, odd grids, unsafe `.ignoresSafeArea()`, missing state persistence, biometric re-auth loops on resize).
+2. **Implementation & Telemetry Guidance**: Provide concrete **SwiftUI** and **UIKit** code changes using [Engineering Handoff](./references/engineering-handoff.md) and instrument Duo telemetry per [Analytics Tracking Plan](./references/analytics-tracking-plan.md). When hybrid/cross-platform code (WKWebView, React Native, Flutter) is involved, apply the stack-specific remediation patterns in [Code Audit Guide](./references/code-audit-guide.md).
 3. **Verification Plan**: Generate screen-targeted test cases from [QA Testing Guide](./references/qa-testing-guide.md), prioritizing Outer ↔ Inner state transitions, 10× rapid fold/unfold stress tests, VoiceOver rail order, Dynamic Type, and Reduced Motion.
 
 ---
@@ -129,7 +129,7 @@ Use when converting or reviewing a specific screen/feature in an active sprint:
 ## Key Principles
 
 1. **User-first & Outer-first**: Every change must improve real UX, not just pass a checklist — and remember users spend the majority of time on the compact outer display.
-2. **Triad-aligned outputs**: Frame PM outputs around user value & KPIs, Design outputs around poses/hierarchy/rail ergonomics, and Dev/QA outputs around concrete APIs, state contracts, and verifiable test cases.
+2. **Triad-aligned outputs**: Frame PM outputs around user value & KPIs, Design outputs around poses/tokens/rail ergonomics, and Dev/QA outputs around concrete APIs, state contracts, telemetry, and verifiable test cases.
 3. **Progressive enhancement**: Apps must work cleanly on Duo out of the box (Phase A); pose-specific delights layer on safely behind feature flags (Phase B/C).
 4. **Native-first, stack-aware**: Follow Apple HIG and native SwiftUI/UIKit patterns as the gold standard, while giving pragmatic guidance when a screen relies on UIKit legacy, WKWebView, React Native, or Flutter.
 5. **Strategic Go-To-Market**: Highlight Day 1 Duo readiness, App Store featuring opportunities, and Apple Ecosystem synergy (Continuity, Dynamic Island, Apple Watch).
@@ -143,14 +143,19 @@ Use when converting or reviewing a specific screen/feature in an active sprint:
 |---|---|---|
 | [Screen Spec Template](./references/screen-spec-template.md) | **All (Triad)** | Unified Single Source of Truth per screen (Prod + Design + Dev + QA) |
 | [HIG Summary](./references/hig-summary.md) | **All (Triad)** | Apple HIG for iPhone Duo translated into clear product/UX/dev rules |
+| [Design System Guide](./references/design-system-guide.md) | **Design · Dev** | Adaptive breakpoints, spacing/fold tokens, typography, touch targets & component matrix |
+| [Vertical Rail Design Guide](./references/vertical-rail-design-guide.md) | **Design · PM · Dev** | Rail anatomy, 5-second icon test, priority matrix, bar compression & FAB/CTA fixes |
+| [Figma Handoff Guide](./references/figma-handoff-guide.md) | **Design · Dev** | Figma Variables/Modes, Auto Layout rules, Annotation Kit & AI export conventions |
 | [Visual Patterns](./references/visual-patterns.md) | **PM · Design** | Before → After layout transformation diagrams across all poses |
 | [App Category Guide](./references/app-category-guide.md) | **PM · Design** | Pre-built conversion profiles across 8 app verticals |
 | [PM Checklist](./references/pm-checklist.md) | **PM · QA** | 30+ audit items across 6 categories with scoring summary |
 | [Audit Report Template](./references/audit-report-template.md) | **PM · Lead** | Standardized Phase 1 output format and 🔴/🟡/🟢 severity rules |
 | [PRD Template](./references/prd-template.md) | **PM** | 8-section PRD with `[AUTO]` / `[PM]` markers, KPIs, and phasing |
+| [Analytics Tracking Plan](./references/analytics-tracking-plan.md) | **PM · Dev · Data** | Duo telemetry event taxonomy, Swift interface, dashboard KPIs & rollout guardrails |
 | [User Stories Catalog](./references/user-stories-catalog.md) | **PM · Dev · QA** | 16 pre-built user stories with acceptance criteria + app-type matrix |
 | [Competitive Analysis](./references/competitive-analysis.md) | **PM · Design** | Comparison with Samsung Fold, Pixel Fold, iPad & real case studies |
 | [Engineering Handoff](./references/engineering-handoff.md) | **Dev** | SwiftUI & UIKit API patterns, code examples, and simulator setup |
+| [Code Audit Guide](./references/code-audit-guide.md) | **Dev** | Automated scanner usage (`duo_code_audit.py`) + Native & Hybrid remediation patterns |
 | [QA Testing Guide](./references/qa-testing-guide.md) | **QA · Dev** | 5-pose test matrix, transition stress tests, a11y, performance & edge cases |
 
 ---
@@ -532,6 +537,283 @@ When space is very tight, the system compresses either the toolbar or tab bar:
 - `safeAreaInsets` — Safe area handling
 - `ToolbarItemVisibilityPriority` / `UIBarButtonItemVisibilityPriority` — Control prioritization
 - `ToolbarOverflowMenu` / `additionalOverflowItems` — Overflow management
+
+---
+
+# iPhone Duo — Design System & Adaptive Token Guide
+
+> **Audience**: UX/UI Designers · Design Systems · iOS & Cross-Platform Engineers
+> **Goal**: Establish shared adaptive layout tokens, breakpoints, grid rules,
+> typography limits, and component behaviors so designs translate cleanly into
+> SwiftUI, UIKit, and hybrid implementations without hardcoded pixel hacks.
+
+---
+
+## 1. Core Principle: Design by Size Class & Window Width, Never by Device Name
+
+Do **not** hardcode logic like `if device == .iPhoneDuo`. iPhone Duo changes
+effective width dynamically across:
+- Outer display (closed)
+- Inner display (open flat)
+- Split View multitasking (sharing inner display with another app)
+- Partially folded poses (Book / Laptop)
+
+Always drive layout decisions from **Size Classes** (`compact` vs `regular`),
+**available container width**, and **dynamic `safeAreaInsets`**.
+
+---
+
+## 2. Adaptive Breakpoint System
+
+Use 4 semantic layout tiers in both Figma Modes and code:
+
+| Tier | Typical Context | Horizontal Size Class | Approx. Content Width | Recommended Pattern |
+|---|---|---|---|---|
+| **Tier 1: Compact** | Outer Display (Portrait) or Narrow Split View multitasking | `.compact` | `< 440pt` | Single column, Push navigation, 2-col compact grid |
+| **Tier 2: Compact-Wide** | Outer Display (Landscape) or 50/50 Multitasking Split | `.compact` | `440pt – 599pt` | Single column with `max-width`, 2-col grid, compact arrangement |
+| **Tier 3: Regular-Duo** | Inner Display (Open Flat — Portrait/Landscape) | `.regular` | `600pt – 899pt` | `NavigationSplitView`, `ArrangementView`, 2–4 even-column grid |
+| **Tier 4: Expanded** | iPad / Wide External Canvas (shared codebase) | `.regular` | `≥ 900pt` | 3-column Split View or 4–6 column grid |
+
+> **Important (iPad ≠ Duo Inner)**: Even though both report `.regular` width,
+> iPhone Duo's inner display (~7.5") is tighter than a 10.9"+ iPad. Do not drop
+> an untouched 3-column iPad layout onto Duo — prefer **2 panes** (`320pt` list +
+> fluid detail) and tighter padding.
+
+---
+
+## 3. Adaptive Layout & Spacing Tokens
+
+Share the same token names between Figma Variables and code (`DesignTokens`):
+
+| Token Name | Compact (Outer) | Regular (Inner) | Rule / Rationale |
+|---|---|---|---|
+| `layout.margin.horizontal` | `16pt` | `20pt – 24pt` | Always applied *inside* system `safeAreaInsets` |
+| `layout.gutter.grid` | `12pt` | `16pt` | Spacing between grid cards |
+| `layout.gutter.fold` | `0pt` | **Dynamic (`safeAreaInsets`)** | Never hardcode hinge width; let system safe area or split divider absorb the fold |
+| `layout.reading.maxWidth` | `100%` | `600pt – 680pt` (centered) | Prevents unreadable 100+ character text lines on wide inner display |
+| `layout.form.maxWidth` | `100%` | `520pt – 600pt` (centered) | Keeps checkout, login, and settings forms scannable |
+| `layout.split.sidebarWidth` | N/A (collapses) | `300pt – 340pt` | Balanced list pane leaving room for comfortable detail reading |
+| `layout.touchTarget.min` | `44pt × 44pt` | `44pt × 44pt` | Apple HIG minimum; critical on Vertical Side Rail and near hinge |
+| `layout.rail.itemGap` | `8pt` min | `8pt – 12pt` | Prevents accidental neighbor taps in vertical rail |
+
+---
+
+## 4. Grid & Fold-Safety Rules
+
+1. **Even Columns Rule (Mandatory on Inner Display)**:
+   - Outer display: `1` or `2` columns.
+   - Inner display: **ALWAYS even column counts (`2`, `4`, `6`)** so the center
+     fold falls cleanly into the center gutter instead of slicing a card in half.
+2. **No Interactive Elements Crossing the Fold**:
+   - Buttons, toggles, sliders, segmented controls, and video scrubbers must sit
+     cleanly on one side of the fold in Book/Laptop poses.
+3. **Cards & Media Scaling**:
+   - Never stretch a 1:1 or 4:5 feed photo to 100% of the inner display width.
+     Switch to a **2-column masonry/card layout**, or cap the single-column card
+     at `layout.reading.maxWidth` (`600pt`).
+   - Vertical 9:16 video should pair with a secondary pane via `ArrangementView`
+     rather than displaying huge pillarbox black bars.
+
+---
+
+## 5. Typography & Dynamic Type
+
+- **Optimal Line Length**: Target **50–75 characters per line** on the inner
+  display (enforced via `layout.reading.maxWidth`).
+- **Consistent Perceived Scale**: Do not artificially blow up body text size on
+  the inner display; let the extra space show *more context* (e.g., list +
+  detail), not oversized phone UI.
+- **Dynamic Type Stress Check**:
+  - Test every screen at **Default**, **AX1**, and **AX3**.
+  - On **Outer Display** (compact width), allow horizontal rows (e.g., label +
+    value + CTA) to stack vertically at Accessibility text sizes.
+  - In **Split View**, ensure sidebar rows truncate cleanly (2 lines max) and
+    never push the detail pane below usable reading width.
+
+---
+
+## 6. Ergonomics & Touch Zones
+
+- **Outer Display (One-Handed Dominance)**:
+  - Users hold the closed Duo like a compact phone for quick 3-second tasks.
+  - Place primary actions within lower/middle thumb reach on the Vertical Side
+    Rail and screen body; avoid burying key actions behind multi-step menus.
+- **Inner Display (Two-Handed / Tabletop)**:
+  - Keep controls **proximate to the pane they affect** (list actions near the
+    list pane, detail actions near the detail pane — avoid making users reach
+    across the hinge).
+  - In **Laptop Mode (~90°)**, keep passive viewing content on the upper panel
+    and all interactive controls/keyboard on the lower panel.
+
+---
+
+## 7. Component Adaptation Matrix
+
+| Component | Compact (Outer) | Regular (Inner Flat) | Partially Folded (Book / Laptop) |
+|---|---|---|---|
+| **Tab Bar & Toolbar** | Vertical Side Rail (icons only) | Vertical Side Rail (landscape) / Adaptive | System-managed; verify priority order |
+| **List → Detail** | Push navigation (`NavigationStack`) | Side-by-side (`NavigationSplitView`) + Detail Placeholder | Split aligns naturally along center fold |
+| **Data Grid / Gallery** | 2 columns | 4 columns (even) | Strict even columns (2 or 4); fold = gutter |
+| **Long-Form Content / Forms** | Full width (`16pt` margin) | Centered `max-width: 600–680pt` | Single pane or paired with outline/summary |
+| **Bottom Sheets** | Standard detents (`.medium`, `.large`) | Form sheet / popover / side panel | System repositions to avoid fold; no fixed pixel height |
+| **Media + Comments / Map + List** | Overlay / Sheet | `ArrangementView(.split)` | `ArrangementView(.overlay)` automatically splits around fold |
+| **Charts & Dashboards** | 1-col stacked metric cards | 2-col or 4-col even widget grid | Even grid; charts stay within one half (never bisected) |
+| **Empty / Unselected State** | N/A (list is full screen) | **Required** branded Detail Placeholder (`ContentUnavailableView`) | Same placeholder on right panel |
+
+---
+
+## 8. Dark Mode, Contrast & Reserved Regions
+
+- **Consistent Appearance**: Dark Mode / Light Mode state must stay identical
+  across Outer ↔ Inner transitions without flash or wrong surface elevation.
+- **Outer Camera & Dynamic Island**: Always present on outer display; keep top
+  status/Live Activity surfaces clear of custom overlays.
+- **Inner Camera (Behind-Display)**: Appears *only* when active (video call,
+  selfie, AR). Never place critical controls permanently in the camera activation
+  zone without reacting to `safeAreaInsets` changes.
+
+---
+
+# iPhone Duo — Vertical Side Rail & Iconography Audit Kit
+
+> **Audience**: UX/UI Designers · Product Managers · iOS Engineers
+> **Why This Matters**: Moving tab bars and toolbars from the bottom/top into a
+> **Vertical Side Rail** is the #1 most visible change on iPhone Duo — affecting
+> almost every screen of every app, even when the device is closed.
+
+---
+
+## 1. Anatomy of the Vertical Side Rail
+
+On iPhone Duo, system navigation controls, tab bar items, and toolbar actions
+stack vertically along the edge of the screen.
+
+```text
+┌───┬──────────────────────────┐
+│ ← │  1. Navigation (Back/X)  │  ← Always top
+├───┤                          │
+│ ✓ │  2. Prominent Action     │  ← Done / Save / Compose (required)
+├───┤                          │
+│ 🏠│                          │
+│ 🔍│  3. Tab / Action Groups  │  ← High-priority core destinations
+│ 💬│                          │
+│ 👤│                          │
+├───┤                          │
+│ ⋯ │  4. System Overflow Menu │  ← Optional / secondary actions
+└───┴──────────────────────────┘
+```
+
+### Placement Order (Top → Bottom)
+1. **Navigation actions**: Back, Close, Dismiss
+2. **Prominent / Primary actions**: Compose, Save, Done, Add
+3. **Action groups & Core tabs**: Logically grouped destinations or editing tools
+4. **Remaining items**: Secondary actions
+5. **Overflow (`⋯`)**: System-managed menu for items that cannot fit vertically
+
+---
+
+## 2. Bottom Tab Bar → Icon-Only Rail Migration
+
+Text labels under tab icons truncate or disappear in the vertical rail. Every
+tab icon must stand on its own.
+
+### The 5-Second Icon Comprehension Test
+Before locking designs, test every tab/toolbar icon **with its text label removed**:
+1. Show the naked icon to 3 teammates (or users) outside your squad.
+2. Ask: *"What happens if you tap this?"*
+3. If fewer than 2/3 answer correctly within 5 seconds → **the icon fails**.
+   Replace it with a clearer SF Symbol or rethink the metaphor.
+
+### Iconography Rules
+- **Prefer SF Symbols** (consistent optical weight, automatic Dynamic Type &
+  accessibility scaling, built-in RTL mirroring).
+- **Clear Active vs. Inactive States**: Use outlined (`house`) for inactive and
+  filled (`house.fill`) + tint highlight for active.
+- **Tab Count Discipline**:
+  - **Ideal**: `3 – 4` top-level tabs (fits cleanly on both Outer and Inner).
+  - **5+ tabs**: Expect items 5+ to overflow into `⋯` on compact heights. Either
+    consolidate tabs or rank the least-used tab lowest.
+- **Badges & Unread Dots**:
+  - Keep numeric badges compact (`99+` max) anchored top-trailing on the icon.
+  - Never rely on badge width expanding the rail.
+- **Accessibility Mandatory**: Even when text is hidden visually, **every** rail
+  item MUST have a clear `accessibilityLabel` (and `accessibilityValue` for
+  badge counts, e.g., `"Inbox, 4 unread"`).
+
+### Quick SF Symbol Audit Table (Fill Per App)
+| Current Tab / Action | Current Label | Icon Only Clear? | Recommended SF Symbol | Priority |
+|---|---|---|---|---|
+| `[e.g., Home]` | `"Home"` | ✅ Yes | `house` / `house.fill` | `required` |
+| `[e.g., Discover]` | `"Explore"` | ⚠️ Ambiguous | `safari` or `magnifyingglass` | `required` |
+| `[e.g., Deals]` | `"Flash Sale"` | ❌ Needs text | `tag` / `bolt.fill` | `high` |
+| `[e.g., More]` | `"Settings"` | ✅ Yes | `gearshape` | `optional` |
+
+---
+
+## 3. Toolbar Visibility Priority Matrix
+
+Explicitly classify every screen's toolbar actions so the system never hides a
+critical button into `⋯` while keeping a low-value icon visible.
+
+| Priority Tier | SwiftUI / UIKit Mapping | When to Use | Examples |
+|---|---|---|---|
+| **Tier 1: `required`** | `.primaryAction` / `.required` | Core job of the screen; hiding it breaks UX | Compose, Send, Save, Done, Share (media), Add to Cart |
+| **Tier 2: `high`** | Primary action group | Frequently used contextual tools | Search, Filter, Bookmark, Camera |
+| **Tier 3: `optional`** | `.secondaryAction` / `.optional` | Power-user or infrequent actions (safe in `⋯`) | Sort options, Export, Print, Report, Help |
+
+**Audit Rule**: Never mark more than **2–3 toolbar items** as `required` on a
+single screen; otherwise the rail crowds out tabs or forces awkward compression.
+
+---
+
+## 4. Bar Compression Decision Tree
+
+When vertical height is tight (e.g., Closed Landscape or compact height), iOS
+compresses either the **Tab Bar** or the **Toolbar**:
+
+- **Is this screen Navigation-focused?** *(e.g., Home, Feed, Browse, Settings)*
+  - **Keep Tab Bar visible**, allow Toolbar actions to collapse into Overflow `⋯`.
+- **Is this screen Task-focused?** *(e.g., Note Editor, Photo Editor, Composer, Checkout)*
+  - **Keep Toolbar visible**, allow Tab Bar to minimize/collapse.
+
+Document this choice explicitly in Section 2.2 of your
+[Screen Transformation Spec](./screen-spec-template.md).
+
+---
+
+## 5. Resolving Common UI Collisions
+
+### 5.1 Floating Action Buttons (FABs)
+- **Risk**: Bottom-leading or bottom-trailing FABs collide with the Vertical Side
+  Rail or cover content on compact outer displays.
+- **Fix**:
+  1. **Preferred**: Promote the FAB action into the Vertical Side Rail as a
+     `required` primary toolbar item (e.g., Compose `square.and.pencil`).
+  2. **If FAB must remain**: Anchor relative to `safeAreaLayoutGuide` (never raw
+     screen edges) on the **opposite side** of the rail, with `≥ 16pt` inset.
+
+### 5.2 Sticky Bottom CTAs (E-Commerce, Booking, Payments)
+- **Example**: Fixed `"Add to Cart — $49"` bar pinned to the bottom of Product Detail.
+- **Fix**:
+  - On **Outer Display**: Respect horizontal safe area so the CTA bar starts
+    *beside* the Vertical Side Rail, never underneath it.
+  - On **Inner Display (Split View)**: Pin the CTA inside the **Detail Pane**
+    (right half), never spanning full width across the fold line.
+
+### 5.3 Custom Bottom Tab Bars & Custom Navigation Bars
+- **Risk**: Custom `UIView` bottom bars do **not** automatically move to the
+  Vertical Side Rail, causing double-chrome (system rail + custom bottom bar)
+  or clipped touch targets.
+- **Fix**:
+  - **Phase A (Minimum)**: Respect `safeAreaInsets` so custom bars never overlap
+    the system rail or fold.
+  - **Phase B (Target)**: Migrate to native `TabView` / `UITabBarController` and
+    standard navigation/toolbar APIs to get automatic Duo ergonomics for free.
+
+### 5.4 Mini-Players & Floating Banners (Audio, Call, Cart Toast)
+- Anchor floating bars inside the content safe area, cap width at `≤ 520pt` on
+  the inner display (or dock inside the active Split View pane), and ensure they
+  never straddle the center fold.
 
 ---
 

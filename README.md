@@ -38,18 +38,23 @@ Pick the lean **Role Pack** for your job instead of pasting the entire 125 KB me
 Apple-Duo-Design/
 ├── SKILL.md                           — Multi-role Triad entrypoint (Triad / PM / Design / Dev / QA)
 ├── README.md                          — Overview & role-based quick start
-├── apple_duo_mega_prompt.md           — Auto-generated full bundle (all 11 references)
-├── references/                        — Source-of-truth knowledge base (11 docs)
+├── apple_duo_mega_prompt.md           — Auto-generated full bundle (all 16 references)
+├── references/                        — Source-of-truth knowledge base (16 docs)
 │   ├── screen-spec-template.md        — Unified Prod × Design × Dev × QA spec per screen
 │   ├── hig-summary.md                 — Apple HIG for iPhone Duo (device anatomy, poses, vertical rail)
+│   ├── design-system-guide.md         — Adaptive breakpoints, spacing/fold tokens, typography & components
+│   ├── vertical-rail-design-guide.md  — Rail anatomy, 5-second icon test, priority & FAB/CTA fixes
+│   ├── figma-handoff-guide.md         — Figma Variables/Modes, Auto Layout rules & Annotation Kit
 │   ├── app-category-guide.md          — Conversion profiles across 8 app verticals
 │   ├── visual-patterns.md             — Before → After transformation diagrams across poses
 │   ├── pm-checklist.md                — 30+ audit items across 6 categories + scoring summary
 │   ├── audit-report-template.md       — Standardized Phase 1 Audit Report & 🔴/🟡/🟢 rules
 │   ├── prd-template.md                — 8-section PRD with [AUTO]/[PM] markers & KPIs
+│   ├── analytics-tracking-plan.md     — Duo telemetry events, Swift helper, dashboards & rollout gates
 │   ├── user-stories-catalog.md        — 16 pre-built user stories + app-type selection matrix
 │   ├── competitive-analysis.md        — iPhone Duo vs Samsung Z Fold, Pixel Fold & iPad + case studies
 │   ├── engineering-handoff.md         — SwiftUI & UIKit patterns, APIs & simulator setup
+│   ├── code-audit-guide.md            — Automated code scan usage + Native & Hybrid remediation patterns
 │   └── qa-testing-guide.md            — 5-pose matrix, transition stress tests, a11y & edge cases
 ├── prompts/                           — Ready-to-use prompt library & auto-generated role packs
 │   ├── quick-prompts.md               — Copy-paste daily prompts for Triad, PM, Design, Dev & QA
@@ -59,6 +64,7 @@ Apple-Duo-Design/
 │   ├── dev-pack.md                    — Auto-generated Dev pack (active coding)
 │   └── qa-pack.md                     — Auto-generated QA pack
 ├── scripts/
+│   ├── duo_code_audit.py              — Static codebase auditor (SwiftUI/UIKit + RN/Flutter/WebView)
 │   └── build_prompts.py               — Regenerates & verifies all prompt packs + Markdown links
 └── .github/workflows/
     └── docs-check.yml                 — CI check enforcing prompt sync & zero broken links
@@ -73,15 +79,37 @@ Apple-Duo-Design/
 | [`SKILL.md`](./SKILL.md) | **All** | Multi-role entrypoint defining Triad, PM, Design, Dev, and QA workflows |
 | [`screen-spec-template.md`](./references/screen-spec-template.md) | **All (Triad)** | Single Source of Truth per screen bridging Prod, Design, Dev & QA |
 | [`hig-summary.md`](./references/hig-summary.md) | **All** | Apple HIG translated into actionable rules + outer-display strategy |
+| [`design-system-guide.md`](./references/design-system-guide.md) | **Design · Dev** | Breakpoints, adaptive spacing/fold tokens, typography, touch targets & component matrix |
+| [`vertical-rail-design-guide.md`](./references/vertical-rail-design-guide.md) | **Design · PM · Dev** | Vertical Side Rail anatomy, 5-second icon test, priority matrix, bar compression & FAB/CTA fixes |
+| [`figma-handoff-guide.md`](./references/figma-handoff-guide.md) | **Design · Dev** | Figma Variables/Modes, Auto Layout rules, Handoff Annotation Kit & AI export conventions |
 | [`app-category-guide.md`](./references/app-category-guide.md) | **PM · Design** | Top 3 Duo concerns & "Wow Factor" profiles for 8 app verticals |
 | [`visual-patterns.md`](./references/visual-patterns.md) | **PM · Design** | 7 Before → After layout diagrams (Rail, Split, Multi-col, Arrangement, Laptop, Tent, Even Grid) |
 | [`pm-checklist.md`](./references/pm-checklist.md) | **PM · QA** | Screen-by-screen audit across 6 categories with readiness scoring |
 | [`audit-report-template.md`](./references/audit-report-template.md) | **PM · Lead** | Standardized audit output template with 🔴/🟡/🟢 severity rules |
 | [`prd-template.md`](./references/prd-template.md) | **PM** | Fill-in PRD: Executive Summary → Features → Dependencies → KPIs → Phasing → Risks |
+| [`analytics-tracking-plan.md`](./references/analytics-tracking-plan.md) | **PM · Dev · Data** | Low-cardinality Duo telemetry events, Swift protocol, dashboard KPIs & rollout guardrails |
 | [`user-stories-catalog.md`](./references/user-stories-catalog.md) | **PM · Dev · QA** | 16 user stories across 7 categories with acceptance criteria + app-type matrix |
 | [`competitive-analysis.md`](./references/competitive-analysis.md) | **PM · Design** | Comparison vs Samsung Z Fold, Pixel Fold, iPad + 5 real foldable case studies |
 | [`engineering-handoff.md`](./references/engineering-handoff.md) | **Dev** | SwiftUI & UIKit code patterns, API reference & Duo Simulator commands |
+| [`code-audit-guide.md`](./references/code-audit-guide.md) | **Dev** | `duo_code_audit.py` usage + Native SwiftUI/UIKit & Hybrid (WKWebView/RN/Flutter) fixes |
 | [`qa-testing-guide.md`](./references/qa-testing-guide.md) | **QA · Dev** | Full test matrix covering all 5 poses, rapid fold/unfold, VoiceOver, performance & edge cases |
+
+---
+
+## Automated Codebase Audit (For Teams Already Coding)
+
+Scan your active iOS (SwiftUI/UIKit) or Hybrid/Cross-Platform repo in seconds to catch `UIScreen.main.bounds`, hardcoded widths, portrait locks, odd-column grids, custom tab bars, unscoped `ignoresSafeArea()`, Face ID re-auth risks, and risky UI SDKs:
+
+```bash
+# Print Markdown audit report
+python3 scripts/duo_code_audit.py /path/to/your-ios-app
+
+# Save report to feed into Dev Mode AI or attach to a PR
+python3 scripts/duo_code_audit.py /path/to/your-ios-app --output duo-code-audit.md
+
+# Enforce CI gate (fails with exit code 2 if any 🔴 Breaking pattern exists)
+python3 scripts/duo_code_audit.py /path/to/your-ios-app --fail-on-breaking
+```
 
 ---
 
@@ -139,5 +167,5 @@ python3 scripts/build_prompts.py --check-all
 
 ---
 
-*Skill version: 2.0 (Triad Edition — Prod · Design · Dev · QA)*
+*Skill version: 2.1 (Triad + Code Audit Edition — Prod · Design · Dev · QA)*
 *Based on Apple HIG published September 9, 2026*
