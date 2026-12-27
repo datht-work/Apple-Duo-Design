@@ -1,134 +1,112 @@
-# 📱 iPhone Duo Design Conversion — Agent Skill
+# 📱 iPhone Duo Design & Engineering Conversion — Triad Agent Skill
 
-> **Audience**: Product Managers & UX Designers
-> **Scope**: Converting existing iOS apps to support iPhone Duo (dual-display foldable)
+> **Audience**: Product Managers · UX/UI Designers · iOS Engineers · QA
+> **Scope**: Auditing, redesigning, implementing, and testing iOS apps for **iPhone Duo** (dual-display foldable)
+> **Stacks**: Native iOS (**SwiftUI & UIKit** primary) + **Hybrid / Cross-Platform** support (WKWebView, React Native, Flutter)
 > **Source**: [Apple HIG — Designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
 
 ---
 
 ## What Is This?
 
-An **Apple Duo Agent Skill** that provides a structured, 4-phase workflow for
-Product Managers to evaluate and plan the conversion of existing iOS apps to
-support iPhone Duo.
+An **Apple Duo Triad Agent Skill** built as structured Markdown knowledge + modular role-based prompt packs for AI assistants (Claude, ChatGPT, Cursor, Antigravity, etc.).
 
-The skill is provided as a set of Markdown files that can be easily loaded into
-your AI assistant (Claude, ChatGPT, Cursor, etc.) to guide the conversion process.
+It aligns **Product, Design, Engineering, and QA** around a single workflow and a shared **[Unified Screen Transformation Spec](./references/screen-spec-template.md)** — whether you are just kicking off discovery or **already actively coding** in a sprint.
 
 ---
 
-## Quick Start
+## Quick Start by Role (Already Coding? Start Here!)
 
-### Step 1: Prepare Input
-Gather **5–8 screenshots** of your app's key screens:
-- Home/landing screen
-- Primary content screen (where users spend most time)
-- Navigation flow (how users move between sections)
-- Detail/edit screen (forms, editors, detail views)
-- Settings or secondary screen
+Pick the lean **Role Pack** for your job instead of pasting the entire 125 KB mega-prompt, then copy a ready-to-use prompt from [`prompts/quick-prompts.md`](./prompts/quick-prompts.md):
 
-> 💡 **Tip**: Both portrait AND landscape screenshots give the best results.
-> Figma exports (PNG/JPG) also work. Text descriptions are a fallback.
+| Role | What to Attach / Load | Accepted Inputs | What You Get |
+|---|---|---|---|
+| **🤝 Triad (Screen Kickoff)** | [`prompts/triad-kickoff-pack.md`](./prompts/triad-kickoff-pack.md) | 1–2 screenshots, Figma exports, or code | **Unified Screen Transformation Spec** (Prod + Design + Dev + QA in 1 doc) |
+| **📊 Product (PM / PO)** | [`prompts/pm-pack.md`](./prompts/pm-pack.md) | 5–8 app screenshots (portrait & landscape) | Phase 1 Audit Report → Draft PRD → MoSCoW User Stories → Phasing Roadmap |
+| **🎨 Design (UX / UI)** | [`prompts/design-pack.md`](./prompts/design-pack.md) | Screenshots or Figma PNG/JPG exports | 5-Pose Layout Specs, Vertical Side Rail & Icon Audit, Before → After diagrams |
+| **💻 Dev (Active Coding)** | [`prompts/dev-pack.md`](./prompts/dev-pack.md) | SwiftUI/UIKit code, PR diffs, or hybrid screens | Duo PR/Code Audit, Split/Arrangement migration, State & Telemetry contracts |
+| **🧪 QA** | [`prompts/qa-pack.md`](./prompts/qa-pack.md) | Screen Spec, PR summary, or bug list | 5-Pose Test Matrix, Transition Stress Tests, A11y checks & Severity Triage |
 
-### Step 2: Ask the Agent
-Attach your screenshots and use prompts like:
-
-```
-Evaluate this app for iPhone Duo conversion
-```
-```
-Create a PRD for converting our app to support iPhone Duo
-```
-```
-What user stories do we need for iPhone Duo support?
-```
-```
-Compare our approach with Samsung Fold apps
-```
-
-### Step 3: Get Results
-The agent runs a 4-phase workflow and produces:
-
-| Phase | Output | What You Get |
-|-------|--------|-------------|
-| **1. Audit** | Readiness Report | 🔴🟡🟢 severity ratings per screen/component |
-| **2. PRD** | Draft PRD | Ready for stakeholder review with metrics |
-| **3. Stories** | User Stories | Prioritized with MoSCoW + acceptance criteria |
-| **4. Roadmap** | Phasing Plan | Launch-ready → Fast-follow → Delight |
+> 💡 **Using Claude Projects / Custom GPTs / Cursor?**
+> Upload [`SKILL.md`](./SKILL.md) as system instructions and attach the `references/` folder as project knowledge. Or use the auto-generated [`apple_duo_mega_prompt.md`](./apple_duo_mega_prompt.md) if your tool only accepts a single prompt.
 
 ---
 
-## Skill Contents
+## Repository Structure
 
+```text
+Apple-Duo-Design/
+├── SKILL.md                           — Multi-role Triad entrypoint (Triad / PM / Design / Dev / QA)
+├── README.md                          — Overview & role-based quick start
+├── apple_duo_mega_prompt.md           — Auto-generated full bundle (all 11 references)
+├── references/                        — Source-of-truth knowledge base (11 docs)
+│   ├── screen-spec-template.md        — Unified Prod × Design × Dev × QA spec per screen
+│   ├── hig-summary.md                 — Apple HIG for iPhone Duo (device anatomy, poses, vertical rail)
+│   ├── app-category-guide.md          — Conversion profiles across 8 app verticals
+│   ├── visual-patterns.md             — Before → After transformation diagrams across poses
+│   ├── pm-checklist.md                — 30+ audit items across 6 categories + scoring summary
+│   ├── audit-report-template.md       — Standardized Phase 1 Audit Report & 🔴/🟡/🟢 rules
+│   ├── prd-template.md                — 8-section PRD with [AUTO]/[PM] markers & KPIs
+│   ├── user-stories-catalog.md        — 16 pre-built user stories + app-type selection matrix
+│   ├── competitive-analysis.md        — iPhone Duo vs Samsung Z Fold, Pixel Fold & iPad + case studies
+│   ├── engineering-handoff.md         — SwiftUI & UIKit patterns, APIs & simulator setup
+│   └── qa-testing-guide.md            — 5-pose matrix, transition stress tests, a11y & edge cases
+├── prompts/                           — Ready-to-use prompt library & auto-generated role packs
+│   ├── quick-prompts.md               — Copy-paste daily prompts for Triad, PM, Design, Dev & QA
+│   ├── triad-kickoff-pack.md          — Auto-generated lean Triad pack
+│   ├── pm-pack.md                     — Auto-generated PM pack
+│   ├── design-pack.md                 — Auto-generated Design pack
+│   ├── dev-pack.md                    — Auto-generated Dev pack (active coding)
+│   └── qa-pack.md                     — Auto-generated QA pack
+├── scripts/
+│   └── build_prompts.py               — Regenerates & verifies all prompt packs + Markdown links
+└── .github/workflows/
+    └── docs-check.yml                 — CI check enforcing prompt sync & zero broken links
 ```
-iphone-duo-design-conversion/
-├── SKILL.md                     — Main workflow (4 phases)
-└── references/
-    ├── hig-summary.md           — Apple HIG for PMs (non-technical)
-    ├── pm-checklist.md          — 30+ audit items across 6 categories
-    ├── prd-template.md          — 8-section PRD with [AUTO]/[PM] markers
-    ├── user-stories-catalog.md  — 17 stories + app-type selection matrix
-    └── competitive-analysis.md  — iPhone Duo vs Samsung Fold vs Pixel Fold
-```
-
-### File Descriptions
-
-| File | Size | Purpose |
-|------|------|---------|
-| [`SKILL.md`](./SKILL.md) | 4.7 KB | Entry point. Defines accepted inputs, 4-phase workflow, key principles |
-| [`hig-summary.md`](./references/hig-summary.md) | 8.0 KB | Apple HIG translated into PM language with "PM Action" items per section |
-| [`pm-checklist.md`](./references/pm-checklist.md) | 8.1 KB | Screen-by-screen audit with 6 categories, 30+ items, scoring summary |
-| [`prd-template.md`](./references/prd-template.md) | 7.9 KB | Fill-in PRD: Executive Summary → Features → Metrics → Phasing → Risks |
-| [`user-stories-catalog.md`](./references/user-stories-catalog.md) | 10.9 KB | 17 user stories across 7 categories with acceptance criteria + app-type matrix |
-| [`competitive-analysis.md`](./references/competitive-analysis.md) | 10.7 KB | 8-dimension comparison with Samsung Z Fold & Pixel Fold |
 
 ---
 
-## iPhone Duo — Key Facts for PMs
+## Reference Documents Guide
+
+| File | Primary Audience | Purpose |
+|---|---|---|
+| [`SKILL.md`](./SKILL.md) | **All** | Multi-role entrypoint defining Triad, PM, Design, Dev, and QA workflows |
+| [`screen-spec-template.md`](./references/screen-spec-template.md) | **All (Triad)** | Single Source of Truth per screen bridging Prod, Design, Dev & QA |
+| [`hig-summary.md`](./references/hig-summary.md) | **All** | Apple HIG translated into actionable rules + outer-display strategy |
+| [`app-category-guide.md`](./references/app-category-guide.md) | **PM · Design** | Top 3 Duo concerns & "Wow Factor" profiles for 8 app verticals |
+| [`visual-patterns.md`](./references/visual-patterns.md) | **PM · Design** | 7 Before → After layout diagrams (Rail, Split, Multi-col, Arrangement, Laptop, Tent, Even Grid) |
+| [`pm-checklist.md`](./references/pm-checklist.md) | **PM · QA** | Screen-by-screen audit across 6 categories with readiness scoring |
+| [`audit-report-template.md`](./references/audit-report-template.md) | **PM · Lead** | Standardized audit output template with 🔴/🟡/🟢 severity rules |
+| [`prd-template.md`](./references/prd-template.md) | **PM** | Fill-in PRD: Executive Summary → Features → Dependencies → KPIs → Phasing → Risks |
+| [`user-stories-catalog.md`](./references/user-stories-catalog.md) | **PM · Dev · QA** | 16 user stories across 7 categories with acceptance criteria + app-type matrix |
+| [`competitive-analysis.md`](./references/competitive-analysis.md) | **PM · Design** | Comparison vs Samsung Z Fold, Pixel Fold, iPad + 5 real foldable case studies |
+| [`engineering-handoff.md`](./references/engineering-handoff.md) | **Dev** | SwiftUI & UIKit code patterns, API reference & Duo Simulator commands |
+| [`qa-testing-guide.md`](./references/qa-testing-guide.md) | **QA · Dev** | Full test matrix covering all 5 poses, rapid fold/unfold, VoiceOver, performance & edge cases |
+
+---
+
+## iPhone Duo — Key Facts for the Team
 
 | Attribute | Details |
-|-----------|---------|
+|---|---|
 | **Displays** | Outer (compact width, phone-like) + Inner (regular width, tablet-like) |
-| **Hinge** | Center fold supporting multiple poses |
-| **Biggest UX change** | Tab bars & toolbars move to **vertical side rail** |
-| **Biggest opportunity** | Master-detail views expand to show both panes simultaneously |
-| **Developer effort** | Low if app already uses standard SwiftUI/UIKit components |
-| **Launch date** | 2026 (new Apple HIG section published September 9, 2026) |
-
-### The #1 Thing PMs Must Understand
-
-> **Controls move to the side.** On iPhone Duo, the tab bar and toolbar display
-> as a vertical rail on the side of the screen — not at the bottom. This
-> maximizes vertical space for content but fundamentally changes the navigation
-> pattern. Every iOS app will be affected.
-
----
-
-## Competitive Context
-
-| Feature | iPhone Duo 🍎 | Samsung Z Fold 🤖 | Pixel Fold 🤖 |
-|---------|:---:|:---:|:---:|
-| Auto-adaptation | ✅ Best | ⚠️ Manual | ⚠️ Manual |
-| Vertical controls | ✅ Unique | ❌ Bottom nav | ❌ Bottom nav |
-| Fold-aware layout | ✅ System-managed | ⚠️ Dev-managed | ⚠️ Dev-managed |
-| Multi-window | ⚠️ Split View only | ✅ Up to 3 apps | ✅ 2 apps |
-| Ecosystem maturity | 🆕 New (2026) | ✅ 5th gen (2019+) | ⚠️ 2nd gen (2023+) |
-| Developer effort | 🟢 Low | 🟡 Medium | 🟡 Medium |
-
-**First-mover advantage**: Early Duo-optimized apps will stand out. Samsung's
-foldable app ecosystem is crowded; Apple's is fresh territory.
+| **Hinge & Poses** | Center fold supporting Closed, Open Flat, Book, Laptop (~90°), and Tent poses |
+| **#1 UX Change** | Tab bars & toolbars move to a **vertical side rail** (icons must work without text labels) |
+| **#1 UX Opportunity** | Master-detail flows expand to **Split View**; secondary content pairs via **ArrangementView** |
+| **#1 Engineering Risk** | State loss on Outer ↔ Inner resize, hardcoded widths (`UIScreen.main.bounds`), odd-column grids bisected by fold |
+| **Launch Target** | iOS 26+ (based on Apple HIG published September 9, 2026) |
 
 ---
 
 ## Conversion Strategy: 3 Phases
 
-```
+```text
 ┌─────────────────────┐    ┌─────────────────────┐    ┌─────────────────────┐
 │   PHASE A: LAUNCH   │───▶│  PHASE B: ENHANCE   │───▶│  PHASE C: DELIGHT   │
 │                     │    │                     │    │                     │
-│ Fix 🔴 Breaking     │    │ Split views         │    │ Fold-aware features │
-│ Vertical controls   │    │ Arrangement views   │    │ Pose-specific UX    │
-│ State persistence   │    │ Content hierarchy   │    │ Competitive parity  │
+│ Fix 🔴 Breaking     │    │ NavigationSplitView │    │ Fold-aware features │
+│ Vertical Side Rail  │    │ ArrangementView     │    │ Book/Laptop/Tent UX │
+│ State persistence   │    │ Even-column grids   │    │ Ecosystem synergy   │
 │                     │    │                     │    │                     │
 │ Ship with Duo launch│    │ 1-2 sprints after   │    │ Next quarter        │
 └─────────────────────┘    └─────────────────────┘    └─────────────────────┘
@@ -136,23 +114,18 @@ foldable app ecosystem is crowded; Apple's is fresh territory.
 
 ---
 
-## 🤖 Using with Claude, ChatGPT & Other AIs
+## Maintaining & Syncing Prompt Packs
 
-Because this skill is written in standard Markdown, you can easily use it with any GenAI tool:
+**Never edit `apple_duo_mega_prompt.md` or `prompts/*-pack.md` directly.**
+Always edit [`SKILL.md`](./SKILL.md) or files under `references/`, then run:
 
-### Option 1: Claude Projects / Custom GPTs (Recommended)
-1. Download all files in this repository.
-2. Go to **Claude Projects** or **ChatGPT Custom GPT** creation.
-3. Upload all the `.md` files as **Project Knowledge** (Claude) or **Knowledge Files** (ChatGPT).
-4. Copy the content of `SKILL.md` and paste it into the **Custom Instructions / System Prompt** field.
-5. *How to use*: Just upload your app screenshots and type: *"Run the Phase 1 App Audit on these screenshots."*
+```bash
+# Regenerate apple_duo_mega_prompt.md and all role packs in prompts/
+python3 scripts/build_prompts.py
 
-### Option 2: The "Mega-Prompt" Approach
-If you don't have access to Claude Projects or Custom GPTs, you can use the bundled `apple_duo_mega_prompt.md` file:
-1. Open `apple_duo_mega_prompt.md` (this file combines all instructions, checklists, and references into one massive text block).
-2. Copy the entire text.
-3. Start a new chat in Claude/ChatGPT and paste the text.
-4. Add your screenshots to the same message and hit Send.
+# Verify prompt packs are in sync and all Markdown links are valid (same check run in CI)
+python3 scripts/build_prompts.py --check-all
+```
 
 ---
 
@@ -166,5 +139,5 @@ If you don't have access to Claude Projects or Custom GPTs, you can use the bund
 
 ---
 
-*Skill version: 1.0 — September 2026*
+*Skill version: 2.0 (Triad Edition — Prod · Design · Dev · QA)*
 *Based on Apple HIG published September 9, 2026*
