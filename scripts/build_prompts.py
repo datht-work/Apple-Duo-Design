@@ -214,6 +214,9 @@ def check_markdown_links() -> int:
     quick_prompts = PROMPTS_DIR / "quick-prompts.md"
     if quick_prompts.is_file():
         files_to_check.append(quick_prompts)
+    examples_dir = REPO_ROOT / "examples"
+    if examples_dir.is_dir():
+        files_to_check.extend(sorted(examples_dir.glob("*.md")))
 
     broken: Dict[str, List[str]] = {}
     for md_file in files_to_check:

@@ -63,8 +63,19 @@ Apple-Duo-Design/
 │   ├── design-pack.md                 — Auto-generated Design pack
 │   ├── dev-pack.md                    — Auto-generated Dev pack (active coding)
 │   └── qa-pack.md                     — Auto-generated QA pack
+├── tools/
+│   └── duo-pose-sandbox.html          — Offline interactive 6-pose & screenshot overlay sandbox
+├── templates/
+│   ├── ios/
+│   │   ├── DuoAdaptiveKit.swift       — SwiftUI tokens, even-col grid, split shell, Face ID gate & #Preview
+│   │   └── DuoUIKitHelpers.swift      — UIKit adaptive VC, even-col compositional layout & state restoration
+│   └── tests/
+│       └── DuoTransitionUITests.swift — Automated XCUITest (persistence, 10x stress, 44pt a11y, AX3)
+├── examples/
+│   └── ecommerce-duo-conversion.md    — End-to-end Triad worked example (Audit → Spec → Code → QA)
 ├── scripts/
 │   ├── duo_code_audit.py              — Static codebase auditor (SwiftUI/UIKit + RN/Flutter/WebView)
+│   ├── export_backlog.py              — Exports user stories to Jira CSV, Linear CSV, or JSON
 │   └── build_prompts.py               — Regenerates & verifies all prompt packs + Markdown links
 └── .github/workflows/
     └── docs-check.yml                 — CI check enforcing prompt sync & zero broken links
@@ -93,22 +104,35 @@ Apple-Duo-Design/
 | [`engineering-handoff.md`](./references/engineering-handoff.md) | **Dev** | SwiftUI & UIKit code patterns, API reference & Duo Simulator commands |
 | [`code-audit-guide.md`](./references/code-audit-guide.md) | **Dev** | `duo_code_audit.py` usage + Native SwiftUI/UIKit & Hybrid (WKWebView/RN/Flutter) fixes |
 | [`qa-testing-guide.md`](./references/qa-testing-guide.md) | **QA · Dev** | Full test matrix covering all 5 poses, rapid fold/unfold, VoiceOver, performance & edge cases |
+| [`ecommerce-duo-conversion.md`](./examples/ecommerce-duo-conversion.md) | **All (Onboarding)** | Full end-to-end worked example (ShopFlow iOS — SwiftUI + UIKit + WKWebView) |
 
 ---
 
-## Automated Codebase Audit (For Teams Already Coding)
+## Interactive Tools, Starter Kits & CLI Utilities
 
-Scan your active iOS (SwiftUI/UIKit) or Hybrid/Cross-Platform repo in seconds to catch `UIScreen.main.bounds`, hardcoded widths, portrait locks, odd-column grids, custom tab bars, unscoped `ignoresSafeArea()`, Face ID re-auth risks, and risky UI SDKs:
+### 1. Interactive iPhone Duo Pose & Layout Sandbox
+Open [`tools/duo-pose-sandbox.html`](./tools/duo-pose-sandbox.html) directly in any browser (works 100% offline) during Design Critiques or Sprint Grooming to:
+- Switch live across all **6 poses** (Outer Portrait/Landscape, Open Flat, Book ~120°, Laptop ~90°, Tent),
+- Toggle **Vertical Side Rail**, **Fold Exclusion Zone**, **Inner Camera**, **640pt Reading Max-Width**, and simulate the 🔴 **Odd 3-Col Grid Bug**,
+- **Drag & drop real app screenshots** onto the Duo canvas to inspect rail collisions and fold alignment.
+
+### 2. Native iOS Starter Kit & Automated XCUITest Templates
+- SwiftUI drop-in kit: [`templates/ios/DuoAdaptiveKit.swift`](./templates/ios/DuoAdaptiveKit.swift) (`DuoDesignTokens`, `DuoReadingContainer`, `DuoEvenColumnGrid`, `DuoMasterDetailShell`, `DuoBiometricSessionGate`, `DuoPosePreview`)
+- UIKit drop-in kit: [`templates/ios/DuoUIKitHelpers.swift`](./templates/ios/DuoUIKitHelpers.swift) (`DuoAdaptiveViewController`, `DuoCollectionLayoutFactory`, `DuoSplitControllerFactory`, `DuoStateRestorable`)
+- Automated QA test suite: [`templates/tests/DuoTransitionUITests.swift`](./templates/tests/DuoTransitionUITests.swift)
+
+### 3. Automated Codebase Audit & Jira/Linear Backlog Export
 
 ```bash
-# Print Markdown audit report
-python3 scripts/duo_code_audit.py /path/to/your-ios-app
-
-# Save report to feed into Dev Mode AI or attach to a PR
+# 1. Scan an active iOS (SwiftUI/UIKit) or Hybrid/Cross-Platform repo
 python3 scripts/duo_code_audit.py /path/to/your-ios-app --output duo-code-audit.md
 
 # Enforce CI gate (fails with exit code 2 if any 🔴 Breaking pattern exists)
 python3 scripts/duo_code_audit.py /path/to/your-ios-app --fail-on-breaking
+
+# 2. Export tailored Duo User Stories straight into Jira or Linear
+python3 scripts/export_backlog.py --app-type ecommerce --format jira --output duo-jira.csv
+python3 scripts/export_backlog.py --app-type messaging --format linear --output duo-linear.csv
 ```
 
 ---
@@ -167,5 +191,5 @@ python3 scripts/build_prompts.py --check-all
 
 ---
 
-*Skill version: 2.1 (Triad + Code Audit Edition — Prod · Design · Dev · QA)*
+*Skill version: 3.0 (Complete Triad Toolkit — Prod · Design · Dev · QA)*
 *Based on Apple HIG published September 9, 2026*

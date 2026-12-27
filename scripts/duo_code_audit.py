@@ -391,6 +391,9 @@ def scan_path(target: Path, include_tests: bool) -> Tuple[List[Finding], int]:
             if rule.multiline:
                 for match in rule.pattern.finditer(text):
                     ln = line_number_at(text, match.start())
+                    line_text = snippet_at(lines, ln)
+                    if "duo-audit-ignore" in line_text:
+                        continue
                     findings.append(
                         Finding(
                             rule_id=rule.rule_id,
@@ -399,14 +402,14 @@ def scan_path(target: Path, include_tests: bool) -> Tuple[List[Finding], int]:
                             title=rule.title,
                             file=rel,
                             line=ln,
-                            snippet=snippet_at(lines, ln),
+                            snippet=line_text,
                             recommendation=rule.recommendation,
                         )
                     )
             else:
                 for idx, line in enumerate(lines, start=1):
                     stripped = line.lstrip()
-                    if stripped.startswith(("//", "*", "/*", "#")):
+                    if stripped.startswith(("//", "*", "/*", "#")) or "duo-audit-ignore" in line:
                         continue
                     if rule.pattern.search(line):
                         findings.append(
