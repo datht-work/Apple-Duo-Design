@@ -13,7 +13,7 @@ consistent, comparable reports across different apps and AI tools.
 **Product**: [App Name]
 **Input Analyzed**: [N] UI Screenshots ([list screen names])
 **Audit Date**: [Date]
-**Target Platform**: iPhone Duo (iOS 26+)
+**Target Platform**: iPhone Duo (iOS 27.1+ / Xcode 27)
 
 ---
 

@@ -75,7 +75,7 @@ never have to guess intent:
 
 | Badge | Example Annotation | What Dev Implements |
 |---|---|---|
-| `[RAIL]` | `[RAIL: Compose = required, Filter = optional]` | `ToolbarItem(placement:)` / `visibilityPriority` |
+| `[RAIL]` | `[RAIL: Compose = .high, Filter = .low]` | `.visibilityPriority(.high / .low)` / `UIBarButtonItem.visibilityPriority` |
 | `[COMPRESS]` | `[COMPRESS: Task-focused — keep toolbar]` | Bar compression behavior on compact heights |
 | `[LAYOUT]` | `[LAYOUT: NavigationSplitView (320pt / fluid)]` | Native container selection |
 | `[GRID]` | `[GRID: Even cols — 2 Outer / 4 Inner]` | Adaptive even-column calculation |

@@ -67,10 +67,10 @@ Before locking designs, test every tab/toolbar icon **with its text label remove
 ### Quick SF Symbol Audit Table (Fill Per App)
 | Current Tab / Action | Current Label | Icon Only Clear? | Recommended SF Symbol | Priority |
 |---|---|---|---|---|
-| `[e.g., Home]` | `"Home"` | ✅ Yes | `house` / `house.fill` | `required` |
-| `[e.g., Discover]` | `"Explore"` | ⚠️ Ambiguous | `safari` or `magnifyingglass` | `required` |
-| `[e.g., Deals]` | `"Flash Sale"` | ❌ Needs text | `tag` / `bolt.fill` | `high` |
-| `[e.g., More]` | `"Settings"` | ✅ Yes | `gearshape` | `optional` |
+| `[e.g., Home]` | `"Home"` | ✅ Yes | `house` / `house.fill` | `.high` |
+| `[e.g., Discover]` | `"Explore"` | ⚠️ Ambiguous | `safari` or `magnifyingglass` | `.high` |
+| `[e.g., Deals]` | `"Flash Sale"` | ❌ Needs text | `tag` / `bolt.fill` | `.standard` / `.automatic` |
+| `[e.g., More]` | `"Settings"` | ✅ Yes | `gearshape` | `.low` |
 
 ---
 
@@ -79,13 +79,15 @@ Before locking designs, test every tab/toolbar icon **with its text label remove
 Explicitly classify every screen's toolbar actions so the system never hides a
 critical button into `⋯` while keeping a low-value icon visible.
 
-| Priority Tier | SwiftUI / UIKit Mapping | When to Use | Examples |
+| Priority Tier | SwiftUI (`ToolbarItemVisibilityPriority`) / UIKit (`UIBarButtonItemVisibilityPriority`) | When to Use | Examples |
 |---|---|---|---|
-| **Tier 1: `required`** | `.primaryAction` / `.required` | Core job of the screen; hiding it breaks UX | Compose, Send, Save, Done, Share (media), Add to Cart |
-| **Tier 2: `high`** | Primary action group | Frequently used contextual tools | Search, Filter, Bookmark, Camera |
-| **Tier 3: `optional`** | `.secondaryAction` / `.optional` | Power-user or infrequent actions (safe in `⋯`) | Sort options, Export, Print, Report, Help |
+| **Tier 1: `.high`** | `.visibilityPriority(.high)` / `.high` | Core job of the screen; stays visible longest | Compose, Send, Save, Done, Share (media), Add to Cart |
+| **Tier 2: `.automatic` / `.standard`** | `.visibilityPriority(.automatic)` / `.standard` | Frequently used contextual tools (system default) | Search, Filter, Bookmark, Camera |
+| **Tier 3: `.low`** | `.visibilityPriority(.low)` / `.low` | Power-user or infrequent actions (overflows to `⋯` first) | Sort options, Export, Print, Report, Help |
 
-**Audit Rule**: Never mark more than **2–3 toolbar items** as `required` on a
+*(Need finer ordering within a tier? Use `init(higherThan:)` / `init(lowerThan:)` on `ToolbarItemVisibilityPriority` or `UIBarButtonItemVisibilityPriority`.)*
+
+**Audit Rule**: Never mark more than **2–3 toolbar items** as `.high` on a
 single screen; otherwise the rail crowds out tabs or forces awkward compression.
 
 ---
@@ -112,7 +114,7 @@ Document this choice explicitly in Section 2.2 of your
   Rail or cover content on compact outer displays.
 - **Fix**:
   1. **Preferred**: Promote the FAB action into the Vertical Side Rail as a
-     `required` primary toolbar item (e.g., Compose `square.and.pencil`).
+     `.high` priority primary toolbar item (e.g., Compose `square.and.pencil`).
   2. **If FAB must remain**: Anchor relative to `safeAreaLayoutGuide` (never raw
      screen edges) on the **opposite side** of the rail, with `≥ 16pt` inset.
 

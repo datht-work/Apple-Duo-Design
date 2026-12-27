@@ -3,11 +3,13 @@
 //  Apple-Duo-Design — Production SwiftUI Starter Kit
 //
 //  Drop-in SwiftUI tokens, fold-safe even-column grid, reading max-width
-//  container, anti-loop biometric session guard, and Multi-Pose #Preview helper.
+//  container, anti-loop biometric session guard (@Observable), and Multi-Pose
+//  #Preview helper for iOS 27.1+ (Xcode 27 / Swift 6).
 //  Aligned with: references/design-system-guide.md & references/code-audit-guide.md
 //
 
 import LocalAuthentication
+import Observation
 import SwiftUI
 
 // MARK: - 1. Shared Adaptive Design Tokens (Matches Figma "Duo Layout" Variables)
@@ -75,10 +77,14 @@ where Data.Element: Identifiable {
         let spacing = horizontalSizeClass == .regular
             ? DuoDesignTokens.regularGridGutter
             : DuoDesignTokens.compactGridGutter
+        let margin = horizontalSizeClass == .regular
+            ? DuoDesignTokens.regularMargin
+            : DuoDesignTokens.compactMargin
 
         GeometryReader { proxy in
+            let contentWidth = max(0, proxy.size.width - (margin * 2))
             let columns = Self.evenColumns(
-                for: proxy.size.width,
+                for: contentWidth,
                 minItemWidth: minItemWidth,
                 spacing: spacing
             )
@@ -88,9 +94,7 @@ where Data.Element: Identifiable {
                         content(item)
                     }
                 }
-                .padding(.horizontal, horizontalSizeClass == .regular
-                    ? DuoDesignTokens.regularMargin
-                    : DuoDesignTokens.compactMargin)
+                .padding(.horizontal, margin)
             }
         }
     }
@@ -172,9 +176,10 @@ public struct DuoMasterDetailShell<Item: Identifiable & Hashable, Row: View, Det
 
 /// Prevents Face ID / Touch ID from re-triggering on Outer <-> Inner display resize.
 /// Lock state is scoped STRICTLY to background timeout, never horizontalSizeClass.
+@Observable
 @MainActor
-public final class DuoBiometricSessionGate: ObservableObject {
-    @Published public private(set) var isLocked = false
+public final class DuoBiometricSessionGate {
+    public private(set) var isLocked = false
     private var backgroundedAt: Date?
     private let lockTimeoutSeconds: TimeInterval
 

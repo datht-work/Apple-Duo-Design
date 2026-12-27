@@ -146,7 +146,7 @@ python3 scripts/export_backlog.py --app-type messaging --format linear --output 
 | **#1 UX Change** | Tab bars & toolbars move to a **vertical side rail** (icons must work without text labels) |
 | **#1 UX Opportunity** | Master-detail flows expand to **Split View**; secondary content pairs via **ArrangementView** |
 | **#1 Engineering Risk** | State loss on Outer ↔ Inner resize, hardcoded widths (`UIScreen.main.bounds`), odd-column grids bisected by fold |
-| **Launch Target** | iOS 26+ (based on Apple HIG published September 9, 2026) |
+| **Launch Target** | iOS 27.1+ / Xcode 27 (based on Apple HIG published September 9, 2026) |
 
 ---
 

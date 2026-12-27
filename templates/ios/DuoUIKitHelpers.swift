@@ -15,11 +15,12 @@ import UIKit
 
 open class DuoAdaptiveViewController: UIViewController {
     private var lastAppliedSizeClass: UIUserInterfaceSizeClass = .unspecified
+    private var lastAppliedVerticalSizeClass: UIUserInterfaceSizeClass = .unspecified
     private var lastSafeAreaInsets: UIEdgeInsets = .zero
 
     open override func viewDidLoad() {
         super.viewDidLoad()
-        registerForTraitChanges([UITraitHorizontalSizeClass.self]) { (self: Self, _) in
+        registerForTraitChanges([UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]) { (self: Self, _) in
             self.applyDuoLayoutIfNeeded()
         }
     }
@@ -37,15 +38,29 @@ open class DuoAdaptiveViewController: UIViewController {
     }
 
     private func applyDuoLayoutIfNeeded() {
-        let current = traitCollection.horizontalSizeClass
-        guard current != lastAppliedSizeClass else { return }
-        lastAppliedSizeClass = current
-        duoSizeClassDidChange(to: current)
+        let currentHorizontal = traitCollection.horizontalSizeClass
+        let currentVertical = traitCollection.verticalSizeClass
+        let horizontalChanged = currentHorizontal != lastAppliedSizeClass
+        let verticalChanged = currentVertical != lastAppliedVerticalSizeClass
+        guard horizontalChanged || verticalChanged else { return }
+
+        lastAppliedSizeClass = currentHorizontal
+        lastAppliedVerticalSizeClass = currentVertical
+
+        if horizontalChanged {
+            duoSizeClassDidChange(to: currentHorizontal)
+        }
+        if verticalChanged {
+            duoVerticalSizeClassDidChange(to: currentVertical)
+        }
     }
 
     /// Override in subclasses to switch between compact (Outer) and regular (Inner) layouts
     /// WITHOUT resetting scroll offsets, form text, or triggering redundant API calls.
     open func duoSizeClassDidChange(to sizeClass: UIUserInterfaceSizeClass) {}
+
+    /// Override to handle vertical size class changes (e.g., Closed Portrait <-> Closed Landscape Bar Compression).
+    open func duoVerticalSizeClassDidChange(to sizeClass: UIUserInterfaceSizeClass) {}
 
     /// Override when custom views or sticky CTAs need to react to Fold Region / Side Rail / Inner Camera insets.
     open func duoSafeAreaDidChange(_ insets: UIEdgeInsets) {}
@@ -101,13 +116,21 @@ public enum DuoCollectionLayoutFactory {
 
 // MARK: - 3. Vertical Side Rail Bar Item Helpers (Icon-First + Accessibility)
 
+/// Mirrors UIKit's iOS 27.1+ `UIBarButtonItemVisibilityPriority` tiers
+/// (`.high`, `.standard`, `.low`) while remaining source-compatible on older SDKs.
+public enum DuoRailVisibilityPriority: Sendable {
+    case high
+    case standard
+    case low
+}
+
 public extension UIBarButtonItem {
     /// Creates an icon-first bar button item ready for Duo's Vertical Side Rail.
     /// Guarantees a clear VoiceOver label even when visual text is hidden.
     static func duoRailItem(
         systemImage: String,
         accessibilityLabel: String,
-        isRequired: Bool,
+        priority: DuoRailVisibilityPriority = .standard,
         action: UIAction
     ) -> UIBarButtonItem {
         let item = UIBarButtonItem(
@@ -117,8 +140,15 @@ public extension UIBarButtonItem {
             menu: nil
         )
         item.accessibilityLabel = accessibilityLabel
-        // Note: On iOS 26+ Duo SDK, assign `item.visibilityPriority = isRequired ? .required : .optional`
-        _ = isRequired
+        // On Xcode 27 / iOS 27.1+ SDK, apply native priority:
+        // if #available(iOS 27.1, *) {
+        //     switch priority {
+        //     case .high: item.visibilityPriority = .high
+        //     case .standard: item.visibilityPriority = .standard
+        //     case .low: item.visibilityPriority = .low
+        //     }
+        // }
+        _ = priority
         return item
     }
 }

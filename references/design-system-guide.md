@@ -114,7 +114,7 @@ Share the same token names between Figma Variables and code (`DesignTokens`):
 | **Data Grid / Gallery** | 2 columns | 4 columns (even) | Strict even columns (2 or 4); fold = gutter |
 | **Long-Form Content / Forms** | Full width (`16pt` margin) | Centered `max-width: 600–680pt` | Single pane or paired with outline/summary |
 | **Bottom Sheets** | Standard detents (`.medium`, `.large`) | Form sheet / popover / side panel | System repositions to avoid fold; no fixed pixel height |
-| **Media + Comments / Map + List** | Overlay / Sheet | `ArrangementView(.split)` | `ArrangementView(.overlay)` automatically splits around fold |
+| **Media + Comments / Map + List** | Overlay / Sheet | `ArrangementView` (`.split` style) | `ArrangementView` (`.overlay` style) automatically splits around fold |
 | **Charts & Dashboards** | 1-col stacked metric cards | 2-col or 4-col even widget grid | Even grid; charts stay within one half (never bisected) |
 | **Empty / Unselected State** | N/A (list is full screen) | **Required** branded Detail Placeholder (`ContentUnavailableView`) | Same placeholder on right panel |
 

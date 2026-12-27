@@ -63,8 +63,8 @@ the system Overflow `⋯` menu.
   - `control_type` (`tab` / `toolbar`)
   - `placement` (`visible_rail` / `overflow_menu`)
 - **Decision Trigger**: If an action in `overflow_menu` accounts for **> 15–20%**
-  of total taps on that screen, promote its `visibilityPriority` to `required` /
-  `high` in the next sprint.
+  of total taps on that screen, promote its `visibilityPriority` to `.high`
+  (or `init(higherThan:)`) in the next sprint.
 
 ### 2.5 `duo_split_view_action` *(Phase B)*
 Fired when users interact with a `NavigationSplitView` / `UISplitViewController`.

@@ -9,7 +9,7 @@ and regression tests.
 ## 1. Test Environment Setup
 
 ### Required Tools
-- Xcode with iPhone Duo Simulator (iOS 26+)
+- Xcode 27+ with iPhone Duo Simulator (iOS 27.1+)
 - Physical iPhone Duo device (for final validation — simulator cannot fully
   replicate fold haptics and hinge angles)
 - Screen recording enabled for bug documentation

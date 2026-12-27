@@ -77,7 +77,7 @@ Define exact priority order (top → bottom) and icon strategy. Text labels may 
 | 1 | `[e.g., Back / Close]` | Navigation | `chevron.backward` | `required` (System) | Top of rail |
 | 2 | `[e.g., Compose / Buy]` | Primary Action | `square.and.pencil` | `required` | Never overflows |
 | 3 | `[e.g., Search]` | Action Group | `magnifyingglass` | `high` | Keep visible on Inner |
-| 4 | `[e.g., Filter / Sort]` | Secondary | `line.3.horizontal.decrease` | `optional` | Allowed to overflow into `⋯` |
+| 4 | `[e.g., Filter / Sort]` | Secondary | `line.3.horizontal.decrease` | `.low` | Allowed to overflow into `⋯` |
 
 - **Bar Compression Strategy** (when vertical space is tight):
   - `[ ] Navigation-focused` (preserve Tab Bar, compress Toolbar to `⋯`)
@@ -104,19 +104,20 @@ Define exact priority order (top → bottom) and icon strategy. Text labels may 
 | **Navigation Container** | `[e.g., NavigationStack / UINavigationController]` | `[e.g., NavigationSplitView / UISplitViewController]` | `[Preserve deep link routing]` |
 | **Tab / Toolbar** | `[e.g., CustomBottomTabBar]` | `[e.g., Native TabView + ToolbarItem]` | `[Remove hardcoded height]` |
 | **Primary Content** | `[e.g., 3-col UICollectionView]` | `[e.g., Adaptive even-column layout]` | `[Avoid UIScreen.main.bounds]` |
-| **Secondary / Overlay** | `[e.g., Custom Bottom Sheet]` | `[e.g., ArrangementView(.overlay) / UISheetPresentationController]` | `[Respect fold safe area]` |
+| **Secondary / Overlay** | `[e.g., Custom Bottom Sheet]` | `[e.g., ArrangementView + .arrangementViewStyle(.overlay) / UISheetPresentationController]` | `[Respect fold safe area]` |
 
 ### 3.2 Stack-Specific Implementation Notes
 *(Keep the section relevant to this screen's stack; mark others N/A)*
 
 - **SwiftUI (Primary)**:
   - Size class & safe area hooks: `@Environment(\.horizontalSizeClass)`, `GeometryReader.safeAreaInsets`
-  - Toolbar priority: `.toolbar { ToolbarItem(placement: .primaryAction) ... }`
+  - Toolbar priority (iOS 27.1+): `.toolbar { ToolbarItem(placement: .primaryAction) { ... }.visibilityPriority(.high) }`
+  - State management: Prefer `@Observable` (Observation framework) so view state survives size-class transitions cleanly
   - Xcode Preview coverage: Add `#Preview` presets for Outer Compact, Inner Regular, and Folded states
 - **UIKit (Primary / Legacy)**:
-  - Trait observation: `registerForTraitChanges([UITraitHorizontalSizeClass.self])` + `viewSafeAreaInsetsDidChange()`
-  - Visibility priority: `UIBarButtonItem.visibilityPriority = .required / .optional`
-  - Remove `UIScreen.main.bounds` → use `view.bounds` / `windowScene.screen` / `safeAreaLayoutGuide`
+  - Trait observation: `registerForTraitChanges([UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self])` + `viewSafeAreaInsetsDidChange()`
+  - Visibility priority (iOS 27.1+): `UIBarButtonItem.visibilityPriority = .high / .standard / .low`
+  - Remove `UIScreen.main.bounds` (deprecated in iOS 26/27) → use `view.bounds` / `windowScene?.screen` / `safeAreaLayoutGuide`
 - **Cross-Platform / Hybrid (React Native / Flutter / WKWebView — if applicable)**:
   - **React Native**: Replace static `Dimensions.get('window')` with `useWindowDimensions()` hook; verify native navigation wrapper passes Duo safe-area insets cleanly.
   - **Flutter**: Drive breakpoints via `MediaQuery.sizeOf(context)` and `DisplayFeature` (`hinge` bounds) via `LayoutBuilder`; avoid locking `SystemChrome.setPreferredOrientations`.
@@ -134,9 +135,10 @@ List every piece of state that MUST survive an Outer ↔ Inner transition withou
 | Auth / Biometric session | `[e.g., Session-scoped token]` | Must NOT re-trigger Face ID on resize |
 
 ### 3.4 Telemetry Events to Implement
-- [ ] `duo_screen_view` — properties: `screen_name`, `display_mode` (`outer` / `inner`), `pose` (`closed` / `flat` / `book` / `laptop` / `tent`), `orientation`
-- [ ] `duo_transition` — properties: `screen_name`, `from_display`, `to_display`, `duration_ms`
-- [ ] `duo_rail_overflow_tap` — properties: `screen_name`, `action_id`
+*(Aligned with [`analytics-tracking-plan.md`](./analytics-tracking-plan.md))*
+- [ ] `duo_screen_view` — properties: `screen_name`, `display_mode` (`outer` / `inner`), `device_pose` (`closed` / `flat` / `book` / `laptop` / `tent`), `orientation`
+- [ ] `duo_display_transition` — properties: `screen_name`, `from_display`, `to_display`, `transition_render_ms` (400ms debounce)
+- [ ] `duo_rail_interaction` — properties: `screen_name`, `action_id`, `control_type` (`tab` / `toolbar`), `placement` (`visible_rail` / `overflow_menu`)
 - [ ] `[Add screen-specific feature event]`
 
 ### 3.5 Engineering PR Pre-Merge Checklist

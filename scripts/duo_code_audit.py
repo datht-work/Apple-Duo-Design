@@ -80,7 +80,7 @@ RULES: Sequence[AuditRule] = (
         title="Fixed UIScreen.main.bounds assumption",
         extensions=(".swift", ".m", ".mm", ".h"),
         pattern=re.compile(r"\bUIScreen\.main\.(?:native)?[Bb]ounds\b"),
-        recommendation="Use GeometryReader, view.bounds, or windowScene geometry instead of UIScreen.main.bounds.",
+        recommendation="UIScreen.main is deprecated in iOS 26/27. Use GeometryReader, view.bounds, or windowScene?.screen geometry instead.",
     ),
     AuditRule(
         rule_id="IOS-002",
@@ -152,9 +152,9 @@ RULES: Sequence[AuditRule] = (
         title="Text-only TabBar item (truncates in Vertical Side Rail)",
         extensions=(".swift",),
         pattern=re.compile(
-            r"(?:\.tabItem\s*\{\s*Text\s*\([^)]*\)\s*\}|UITabBarItem\s*\([^)]*image\s*:\s*nil)"
+            r"(?:\.tabItem\s*\{\s*Text\s*\([^)]*\)\s*\}|\bTab\s*\(\s*\"[^\"]+\"\s*\)\s*\{|UITabBarItem\s*\([^)]*image\s*:\s*nil)"
         ),
-        recommendation="Provide a clear SF Symbol icon (Label(..., systemImage:)) and explicit accessibilityLabel.",
+        recommendation="Provide a clear SF Symbol icon (Tab(..., systemImage:) or Label(..., systemImage:)) and explicit accessibilityLabel.",
         multiline=True,
     ),
     AuditRule(
@@ -370,10 +370,13 @@ def scan_path(target: Path, include_tests: bool) -> Tuple[List[Finding], int]:
             if rule.rule_id == "WEB-001":
                 for match in rule.pattern.finditer(text):
                     tag = match.group(0)
+                    ln = line_number_at(text, match.start())
+                    line_text = snippet_at(lines, ln)
+                    if "duo-audit-ignore" in line_text:
+                        continue
                     has_cover = "viewport-fit=cover" in tag.lower()
                     has_fixed_w = bool(re.search(r"width\s*=\s*\d{3,4}", tag, re.IGNORECASE))
                     if not has_cover or has_fixed_w:
-                        ln = line_number_at(text, match.start())
                         findings.append(
                             Finding(
                                 rule_id=rule.rule_id,
@@ -382,7 +385,7 @@ def scan_path(target: Path, include_tests: bool) -> Tuple[List[Finding], int]:
                                 title=rule.title,
                                 file=rel,
                                 line=ln,
-                                snippet=snippet_at(lines, ln),
+                                snippet=line_text,
                                 recommendation=rule.recommendation,
                             )
                         )
@@ -392,7 +395,7 @@ def scan_path(target: Path, include_tests: bool) -> Tuple[List[Finding], int]:
                 for match in rule.pattern.finditer(text):
                     ln = line_number_at(text, match.start())
                     line_text = snippet_at(lines, ln)
-                    if "duo-audit-ignore" in line_text:
+                    if line_text.startswith(("//", "*", "/*", "#")) or "duo-audit-ignore" in line_text:
                         continue
                     findings.append(
                         Finding(

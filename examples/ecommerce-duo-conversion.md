@@ -10,7 +10,7 @@
 ## 0. App Context
 - **App**: `ShopFlow` (E-Commerce / Shopping)
 - **Active Stack**: SwiftUI (Home, Product Detail), UIKit (Catalog `UICollectionView`), `WKWebView` (Promo Checkout)
-- **Current State**: Team is already coding on iOS 26 SDK; wants to ship **Phase A** cleanly on Duo Day 1 and **Phase B** Split View 1 sprint later.
+- **Current State**: Team is already coding on iOS 27.1+ (Xcode 27) SDK; wants to ship **Phase A** cleanly on Duo Day 1 and **Phase B** Split View 1 sprint later.
 
 ---
 
@@ -56,11 +56,11 @@ Running `python3 scripts/duo_code_audit.py ../ShopFlow-iOS` alongside screenshot
   - **Book Mode (~120°)**: Center fold acts as clean gutter separating Gallery (left panel) and Details/CTA (right panel). Zero interactive controls cross the hinge.
   - **Laptop Mode (~90°)**: Top half shows Gallery/Video review; bottom half shows variant picker + Buy CTA.
   - **Tent Mode**: N/A (system default).
-- **Vertical Side Rail Priority**:
-  1. `←` Back (`required`, system)
-  2. `cart.badge.plus` Cart (`required` — badge shows item count, `accessibilityLabel: "Cart, 2 items"`)
-  3. `heart` Wishlist (`high`)
-  4. `square.and.arrow.up` Share & `flag` Report (`optional` → allowed into `⋯` overflow)
+- **Vertical Side Rail Priority** (`ToolbarItemVisibilityPriority` / `UIBarButtonItemVisibilityPriority`):
+  1. `←` Back (system navigation)
+  2. `cart.badge.plus` Cart (`.high` — badge shows item count, `accessibilityLabel: "Cart, 2 items"`)
+  3. `heart` Wishlist (`.standard` / `.automatic`)
+  4. `square.and.arrow.up` Share & `flag` Report (`.low` → overflows into `⋯` first)
 - **Bar Compression**: Task-focused (keep primary Cart/Wishlist actions visible; minimize Tab Bar).
 - **Figma Annotations**: `[LAYOUT: Split 48/52 on Inner]`, `[FOLD: Sticky CTA inside Right Pane only]`, `[STATE: Persist selected SKU variant + gallery index]`.
 
@@ -69,7 +69,7 @@ Running `python3 scripts/duo_code_audit.py ../ShopFlow-iOS` alongside screenshot
   - Adopt `DuoDesignTokens` and `DuoEvenColumnGrid` from [`templates/ios/DuoAdaptiveKit.swift`](../templates/ios/DuoAdaptiveKit.swift) for the Related Products grid.
   - Replace `UIScreen.main.bounds.width` in `GalleryCarousel` with `GeometryReader` / `.containerRelativeFrame(.horizontal)`.
 - **State Persistence Contract**:
-  - `selectedVariantID` & `selectedGalleryIndex` stored in `@StateObject` / `@SceneStorage` — verified NOT reset when `horizontalSizeClass` toggles.
+  - `selectedVariantID` & `selectedGalleryIndex` stored in an `@Observable` ViewModel / `@SceneStorage` — verified NOT reset when `horizontalSizeClass` toggles.
   - `WKWebView` Checkout controller caches the web view instance across trait changes instead of calling `load(request)` inside `viewDidLayoutSubviews`.
 - **Telemetry Instrumented** (per [`analytics-tracking-plan.md`](../references/analytics-tracking-plan.md)):
   - `duo_screen_view` (`screen_name: "product_detail"`, `layout_variant: "split_pdp" | "stacked_pdp"`)

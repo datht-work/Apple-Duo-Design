@@ -15,6 +15,7 @@
 
 import XCTest
 
+@MainActor
 final class DuoTransitionUITests: XCTestCase {
 
     // Replace these with your app's real accessibilityIdentifier values
@@ -54,7 +55,7 @@ final class DuoTransitionUITests: XCTestCase {
         textField.tap()
         textField.typeText(sampleDraft)
 
-        // Simulate display geometry transition (replace with Duo fold simulator trigger on iOS 26 SDK)
+        // Simulate display geometry transition (replace with Duo fold simulator trigger on iOS 27.1+ / Xcode 27 SDK)
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(textField.waitForExistence(timeout: 3))
         XCTAssertEqual(
@@ -84,6 +85,11 @@ final class DuoTransitionUITests: XCTestCase {
         let orientations: [UIDeviceOrientation] = [.landscapeLeft, .portrait]
         for iteration in 0..<10 {
             XCUIDevice.shared.orientation = orientations[iteration % 2]
+            // Allow each layout transition to settle instead of coalescing synchronous updates
+            XCTAssertTrue(
+                app.windows.firstMatch.waitForExistence(timeout: 2),
+                "Window must remain responsive during rapid transition #\(iteration + 1)."
+            )
         }
 
         XCTAssertEqual(

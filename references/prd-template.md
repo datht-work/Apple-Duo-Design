@@ -12,7 +12,7 @@
 - **App Name**: [PM]
 - **Current Platforms**: [PM] (e.g., iPhone, iPad, Mac)
 - **Current iOS Version Support**: [PM]
-- **Target Duo SDK**: iOS 26+ (iPhone Duo)
+- **Target Duo SDK**: iOS 27.1+ / Xcode 27 (iPhone Duo)
 
 ### 1.2 Business Case
 - **Why convert now**: [PM]

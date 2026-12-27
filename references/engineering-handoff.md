@@ -26,19 +26,17 @@ action. Use it to translate PM findings into specific technical tasks.
 #### If using SwiftUI:
 ```swift
 // TabView automatically adapts to vertical rail on Duo.
-// Ensure tab items use Label with SF Symbols:
+// Use the modern Tab API with SF Symbols (iOS 18+ / iOS 27.1+):
 TabView {
-    HomeView()
-        .tabItem {
-            Label("Home", systemImage: "house.fill")
-        }
-    SearchView()
-        .tabItem {
-            Label("Search", systemImage: "magnifyingglass")
-        }
+    Tab("Home", systemImage: "house.fill") {
+        HomeView()
+    }
+    Tab("Search", systemImage: "magnifyingglass") {
+        SearchView()
+    }
 }
-// ✅ SF Symbols will display correctly in vertical rail
-// ❌ Avoid text-only labels — they truncate
+// ✅ SF Symbols display clearly in the Vertical Side Rail
+// ❌ Avoid text-only tabs or legacy .tabItem { Text(...) } — they truncate
 ```
 
 #### If using UIKit:
@@ -55,25 +53,28 @@ let homeTab = UITabBarItem(
 
 #### Toolbar Priority (Critical):
 ```swift
-// SwiftUI: Set visibility priority for toolbar items
+// SwiftUI (iOS 27.1+): Set ToolbarItemVisibilityPriority (.high / .automatic / .low)
 .toolbar {
     ToolbarItem(placement: .primaryAction) {
         Button("Compose", systemImage: "square.and.pencil") { }
     }
+    .visibilityPriority(.high)
+
     ToolbarItem(placement: .secondaryAction) {
         Button("Filter", systemImage: "line.3.horizontal.decrease") { }
     }
+    .visibilityPriority(.low)
 }
-// primaryAction = always visible in rail
-// secondaryAction = may overflow to ⋯ menu
+// .high = stays visible in the vertical rail longest
+// .low  = overflows into ToolbarOverflowMenu (⋯) first
 ```
 
 ```swift
-// UIKit: Set visibility priority
+// UIKit (iOS 27.1+): Set UIBarButtonItemVisibilityPriority (.high / .standard / .low)
 let composeButton = UIBarButtonItem(/* ... */)
-composeButton.visibilityPriority = .required  // Always visible
+composeButton.visibilityPriority = .high      // Preserved longest in rail
 let filterButton = UIBarButtonItem(/* ... */)
-filterButton.visibilityPriority = .optional   // May overflow
+filterButton.visibilityPriority = .low        // Overflows to ⋯ first
 ```
 
 ### Checklist
@@ -140,21 +141,23 @@ splitVC.preferredDisplayMode = .oneBesideSecondary
 ### What Engineering Needs to Do
 
 ```swift
-// ArrangementView is new in iOS 26 for iPhone Duo
-ArrangementView(.split) {
-    // Primary view (takes priority)
+// ArrangementView is introduced in iOS 27.1+ (Xcode 27) for iPhone Duo
+ArrangementView {
+    // Primary view (takes precedence)
     VideoPlayerView()
 } secondary: {
     // Secondary view
     CommentsListView()
 }
+.arrangementViewStyle(.split)
 
 // Overlay arrangement (layers when flat, side-by-side when folded):
-ArrangementView(.overlay) {
+ArrangementView {
     MapView()
 } secondary: {
     SearchResultsList()
 }
+.arrangementViewStyle(.overlay)
 ```
 
 ### Checklist
@@ -303,7 +306,7 @@ xcrun simctl boot "iPhone Duo"
 |------|---------|-------|
 | Split View | `NavigationSplitView` | `UISplitViewController` |
 | Arrangement View | `ArrangementView` | `UIArrangementViewController` |
-| Toolbar Priority | `.toolbar { ToolbarItem(placement:) }` | `UIBarButtonItem.visibilityPriority` |
+| Toolbar Priority | `.visibilityPriority(.high / .automatic / .low)` | `UIBarButtonItem.visibilityPriority` (`.high / .standard / .low`) |
 | Overflow Menu | `ToolbarOverflowMenu` | `additionalOverflowItems` |
 | Tab Bar | `TabView` (auto-adapts) | `UITabBarController` (auto-adapts) |
 | Safe Areas | `GeometryReader.safeAreaInsets` | `view.safeAreaInsets` |

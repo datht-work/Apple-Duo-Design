@@ -184,11 +184,17 @@
     }
 
     .dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
       border: 1.5px dashed var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 14px 12px;
       text-align: center;
       font-size: 12px;
+      line-height: 1.45;
       color: var(--muted);
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
@@ -698,8 +704,8 @@
       <section>
         <h2>4. Test Your Real App Screenshot</h2>
         <label class="dropzone" id="dropzone" for="file-input">
-          <strong>Drop PNG / JPG here</strong><br>
-          or click to preview your actual screen inside iPhone Duo
+          <strong>Drop PNG / JPG here</strong>
+          <span>or click to preview your actual screen inside iPhone Duo</span>
           <input type="file" id="file-input" accept="image/*" hidden>
         </label>
         <button class="btn" type="button" id="clear-upload" style="margin-top:8px;width:100%;text-align:center;display:none;">
@@ -722,7 +728,7 @@
           <!-- Vertical Side Rail -->
           <nav class="side-rail" id="side-rail" aria-label="Vertical Side Rail">
             <button class="rail-btn" type="button" title="Back (Navigation)">←</button>
-            <button class="rail-btn primary-action" type="button" title="Compose / Primary (visibilityPriority: .required)">✎</button>
+            <button class="rail-btn primary-action" type="button" title="Compose / Primary (visibilityPriority: .high)">✎</button>
             <div class="rail-divider"></div>
             <button class="rail-btn active" type="button" title="Home Tab">🏠</button>
             <button class="rail-btn" type="button" title="Search Tab">🔍</button>
@@ -733,20 +739,19 @@
               class="rail-btn"
               type="button"
               id="overflow-trigger"
-              commandfor="rail-overflow-menu"
-              command="toggle-popover"
+              popovertarget="rail-overflow-menu"
               aria-label="Overflow menu"
-              title="System Overflow (visibilityPriority: .optional)"
+              title="System Overflow (visibilityPriority: .low)"
             >⋯</button>
           </nav>
 
           <!-- Native Popover for Rail Overflow -->
           <div id="rail-overflow-menu" popover>
-            <h3>Overflow Actions (optional)</h3>
-            <div class="overflow-item"><span>⚙️ Settings</span><small>optional</small></div>
-            <div class="overflow-item"><span>🔽 Filter &amp; Sort</span><small>optional</small></div>
-            <div class="overflow-item"><span>📤 Export / Share</span><small>optional</small></div>
-            <div class="overflow-item"><span>❓ Help</span><small>optional</small></div>
+            <h3>Overflow Actions (.low priority)</h3>
+            <div class="overflow-item"><span>⚙️ Settings</span><small>.low</small></div>
+            <div class="overflow-item"><span>🔽 Filter &amp; Sort</span><small>.low</small></div>
+            <div class="overflow-item"><span>📤 Export / Share</span><small>.low</small></div>
+            <div class="overflow-item"><span>❓ Help</span><small>.low</small></div>
           </div>
 
           <!-- Content Area -->
@@ -789,15 +794,11 @@
   </main>
 
   <script>
-    // Feature-detected fallback for browsers lacking native Invoker Commands
-    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    // Feature-detected fallback for browsers lacking the native Popover API
+    if (!('popover' in HTMLElement.prototype)) {
       document.getElementById('overflow-trigger').addEventListener('click', () => {
         const menu = document.getElementById('rail-overflow-menu');
-        if (typeof menu.togglePopover === 'function') {
-          menu.togglePopover();
-        } else {
-          menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-        }
+        menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
       });
     }
 
@@ -946,7 +947,7 @@
               </div>
             </div>
           </div>`;
-        document.getElementById('kv-api').textContent = 'ArrangementView(.split)';
+        document.getElementById('kv-api').textContent = 'ArrangementView (.split)';
         document.getElementById('kv-cols').textContent = 'Top / Bottom';
         return;
       }
@@ -1020,7 +1021,7 @@
       }
 
       if (state.preset === 'video') {
-        document.getElementById('kv-api').textContent = p.inner ? 'ArrangementView(.split)' : 'Full-Screen Player';
+        document.getElementById('kv-api').textContent = p.inner ? 'ArrangementView (.split)' : 'Full-Screen Player';
         document.getElementById('kv-cols').textContent = p.inner ? 'Video + Panel' : '9:16 Native';
         if (!p.inner) {
           vp.innerHTML = `
@@ -1043,7 +1044,7 @@
               <div class="demo-card" style="gap:8px;">
                 <div class="demo-header"><span>💬 Comments &amp; Actions</span><span class="pill ok">Secondary Pane</span></div>
                 <div class="bubble in"><strong>@minh</strong>: Side-by-side comments feel so clean!</div>
-                <div class="bubble in"><strong>@lan</strong>: Implemented via ArrangementView(.split)</div>
+                <div class="bubble in"><strong>@lan</strong>: Implemented via ArrangementView + .arrangementViewStyle(.split)</div>
                 <div style="margin-top:auto;display:flex;gap:6px;">
                   <span class="pill">❤️ 21K</span><span class="pill">🔖 Save</span><span class="pill">↗️ Share</span>
                 </div>
@@ -1075,7 +1076,9 @@
       const items = [];
       let status = 'ok';
 
-      if (state.preset === 'ecommerce' && state.oddGridBug && p.inner && !state.uploadedImgUrl) {
+      const showsPresetLayout = !state.uploadedImgUrl && state.pose !== 'laptop' && state.pose !== 'tent';
+
+      if (showsPresetLayout && state.preset === 'ecommerce' && state.oddGridBug && p.inner) {
         status = 'danger';
         items.push({
           cls: 'breaking',
@@ -1083,7 +1086,7 @@
           text: 'Center column crosses the fold region. Switch to 2 or 4 even columns (IOS-004).'
         });
       }
-      if (state.preset === 'reading' && p.inner && !state.showMaxW && !state.uploadedImgUrl) {
+      if (showsPresetLayout && state.preset === 'reading' && p.inner && !state.showMaxW) {
         if (status === 'ok') status = 'warn';
         items.push({
           cls: 'warn',
@@ -1143,7 +1146,11 @@
         document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', 'false'));
         btn.setAttribute('aria-pressed', 'true');
         state.preset = btn.dataset.preset;
-        state.uploadedImgUrl = null;
+        if (state.uploadedImgUrl) {
+          URL.revokeObjectURL(state.uploadedImgUrl);
+          state.uploadedImgUrl = null;
+        }
+        fileInput.value = '';
         document.getElementById('clear-upload').style.display = 'none';
         render();
       });

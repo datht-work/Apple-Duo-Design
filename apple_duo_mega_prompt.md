@@ -444,7 +444,7 @@ Define exact priority order (top → bottom) and icon strategy. Text labels may 
 | 1 | `[e.g., Back / Close]` | Navigation | `chevron.backward` | `required` (System) | Top of rail |
 | 2 | `[e.g., Compose / Buy]` | Primary Action | `square.and.pencil` | `required` | Never overflows |
 | 3 | `[e.g., Search]` | Action Group | `magnifyingglass` | `high` | Keep visible on Inner |
-| 4 | `[e.g., Filter / Sort]` | Secondary | `line.3.horizontal.decrease` | `optional` | Allowed to overflow into `⋯` |
+| 4 | `[e.g., Filter / Sort]` | Secondary | `line.3.horizontal.decrease` | `.low` | Allowed to overflow into `⋯` |
 
 - **Bar Compression Strategy** (when vertical space is tight):
   - `[ ] Navigation-focused` (preserve Tab Bar, compress Toolbar to `⋯`)
@@ -471,19 +471,20 @@ Define exact priority order (top → bottom) and icon strategy. Text labels may 
 | **Navigation Container** | `[e.g., NavigationStack / UINavigationController]` | `[e.g., NavigationSplitView / UISplitViewController]` | `[Preserve deep link routing]` |
 | **Tab / Toolbar** | `[e.g., CustomBottomTabBar]` | `[e.g., Native TabView + ToolbarItem]` | `[Remove hardcoded height]` |
 | **Primary Content** | `[e.g., 3-col UICollectionView]` | `[e.g., Adaptive even-column layout]` | `[Avoid UIScreen.main.bounds]` |
-| **Secondary / Overlay** | `[e.g., Custom Bottom Sheet]` | `[e.g., ArrangementView(.overlay) / UISheetPresentationController]` | `[Respect fold safe area]` |
+| **Secondary / Overlay** | `[e.g., Custom Bottom Sheet]` | `[e.g., ArrangementView + .arrangementViewStyle(.overlay) / UISheetPresentationController]` | `[Respect fold safe area]` |
 
 ### 3.2 Stack-Specific Implementation Notes
 *(Keep the section relevant to this screen's stack; mark others N/A)*
 
 - **SwiftUI (Primary)**:
   - Size class & safe area hooks: `@Environment(\.horizontalSizeClass)`, `GeometryReader.safeAreaInsets`
-  - Toolbar priority: `.toolbar { ToolbarItem(placement: .primaryAction) ... }`
+  - Toolbar priority (iOS 27.1+): `.toolbar { ToolbarItem(placement: .primaryAction) { ... }.visibilityPriority(.high) }`
+  - State management: Prefer `@Observable` (Observation framework) so view state survives size-class transitions cleanly
   - Xcode Preview coverage: Add `#Preview` presets for Outer Compact, Inner Regular, and Folded states
 - **UIKit (Primary / Legacy)**:
-  - Trait observation: `registerForTraitChanges([UITraitHorizontalSizeClass.self])` + `viewSafeAreaInsetsDidChange()`
-  - Visibility priority: `UIBarButtonItem.visibilityPriority = .required / .optional`
-  - Remove `UIScreen.main.bounds` → use `view.bounds` / `windowScene.screen` / `safeAreaLayoutGuide`
+  - Trait observation: `registerForTraitChanges([UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self])` + `viewSafeAreaInsetsDidChange()`
+  - Visibility priority (iOS 27.1+): `UIBarButtonItem.visibilityPriority = .high / .standard / .low`
+  - Remove `UIScreen.main.bounds` (deprecated in iOS 26/27) → use `view.bounds` / `windowScene?.screen` / `safeAreaLayoutGuide`
 - **Cross-Platform / Hybrid (React Native / Flutter / WKWebView — if applicable)**:
   - **React Native**: Replace static `Dimensions.get('window')` with `useWindowDimensions()` hook; verify native navigation wrapper passes Duo safe-area insets cleanly.
   - **Flutter**: Drive breakpoints via `MediaQuery.sizeOf(context)` and `DisplayFeature` (`hinge` bounds) via `LayoutBuilder`; avoid locking `SystemChrome.setPreferredOrientations`.
@@ -501,9 +502,10 @@ List every piece of state that MUST survive an Outer ↔ Inner transition withou
 | Auth / Biometric session | `[e.g., Session-scoped token]` | Must NOT re-trigger Face ID on resize |
 
 ### 3.4 Telemetry Events to Implement
-- [ ] `duo_screen_view` — properties: `screen_name`, `display_mode` (`outer` / `inner`), `pose` (`closed` / `flat` / `book` / `laptop` / `tent`), `orientation`
-- [ ] `duo_transition` — properties: `screen_name`, `from_display`, `to_display`, `duration_ms`
-- [ ] `duo_rail_overflow_tap` — properties: `screen_name`, `action_id`
+*(Aligned with [`analytics-tracking-plan.md`](./analytics-tracking-plan.md))*
+- [ ] `duo_screen_view` — properties: `screen_name`, `display_mode` (`outer` / `inner`), `device_pose` (`closed` / `flat` / `book` / `laptop` / `tent`), `orientation`
+- [ ] `duo_display_transition` — properties: `screen_name`, `from_display`, `to_display`, `transition_render_ms` (400ms debounce)
+- [ ] `duo_rail_interaction` — properties: `screen_name`, `action_id`, `control_type` (`tab` / `toolbar`), `placement` (`visible_rail` / `overflow_menu`)
 - [ ] `[Add screen-specific feature event]`
 
 ### 3.5 Engineering PR Pre-Merge Checklist
@@ -651,7 +653,7 @@ Share the same token names between Figma Variables and code (`DesignTokens`):
 | **Data Grid / Gallery** | 2 columns | 4 columns (even) | Strict even columns (2 or 4); fold = gutter |
 | **Long-Form Content / Forms** | Full width (`16pt` margin) | Centered `max-width: 600–680pt` | Single pane or paired with outline/summary |
 | **Bottom Sheets** | Standard detents (`.medium`, `.large`) | Form sheet / popover / side panel | System repositions to avoid fold; no fixed pixel height |
-| **Media + Comments / Map + List** | Overlay / Sheet | `ArrangementView(.split)` | `ArrangementView(.overlay)` automatically splits around fold |
+| **Media + Comments / Map + List** | Overlay / Sheet | `ArrangementView` (`.split` style) | `ArrangementView` (`.overlay` style) automatically splits around fold |
 | **Charts & Dashboards** | 1-col stacked metric cards | 2-col or 4-col even widget grid | Even grid; charts stay within one half (never bisected) |
 | **Empty / Unselected State** | N/A (list is full screen) | **Required** branded Detail Placeholder (`ContentUnavailableView`) | Same placeholder on right panel |
 
@@ -738,10 +740,10 @@ Before locking designs, test every tab/toolbar icon **with its text label remove
 ### Quick SF Symbol Audit Table (Fill Per App)
 | Current Tab / Action | Current Label | Icon Only Clear? | Recommended SF Symbol | Priority |
 |---|---|---|---|---|
-| `[e.g., Home]` | `"Home"` | ✅ Yes | `house` / `house.fill` | `required` |
-| `[e.g., Discover]` | `"Explore"` | ⚠️ Ambiguous | `safari` or `magnifyingglass` | `required` |
-| `[e.g., Deals]` | `"Flash Sale"` | ❌ Needs text | `tag` / `bolt.fill` | `high` |
-| `[e.g., More]` | `"Settings"` | ✅ Yes | `gearshape` | `optional` |
+| `[e.g., Home]` | `"Home"` | ✅ Yes | `house` / `house.fill` | `.high` |
+| `[e.g., Discover]` | `"Explore"` | ⚠️ Ambiguous | `safari` or `magnifyingglass` | `.high` |
+| `[e.g., Deals]` | `"Flash Sale"` | ❌ Needs text | `tag` / `bolt.fill` | `.standard` / `.automatic` |
+| `[e.g., More]` | `"Settings"` | ✅ Yes | `gearshape` | `.low` |
 
 ---
 
@@ -750,13 +752,15 @@ Before locking designs, test every tab/toolbar icon **with its text label remove
 Explicitly classify every screen's toolbar actions so the system never hides a
 critical button into `⋯` while keeping a low-value icon visible.
 
-| Priority Tier | SwiftUI / UIKit Mapping | When to Use | Examples |
+| Priority Tier | SwiftUI (`ToolbarItemVisibilityPriority`) / UIKit (`UIBarButtonItemVisibilityPriority`) | When to Use | Examples |
 |---|---|---|---|
-| **Tier 1: `required`** | `.primaryAction` / `.required` | Core job of the screen; hiding it breaks UX | Compose, Send, Save, Done, Share (media), Add to Cart |
-| **Tier 2: `high`** | Primary action group | Frequently used contextual tools | Search, Filter, Bookmark, Camera |
-| **Tier 3: `optional`** | `.secondaryAction` / `.optional` | Power-user or infrequent actions (safe in `⋯`) | Sort options, Export, Print, Report, Help |
+| **Tier 1: `.high`** | `.visibilityPriority(.high)` / `.high` | Core job of the screen; stays visible longest | Compose, Send, Save, Done, Share (media), Add to Cart |
+| **Tier 2: `.automatic` / `.standard`** | `.visibilityPriority(.automatic)` / `.standard` | Frequently used contextual tools (system default) | Search, Filter, Bookmark, Camera |
+| **Tier 3: `.low`** | `.visibilityPriority(.low)` / `.low` | Power-user or infrequent actions (overflows to `⋯` first) | Sort options, Export, Print, Report, Help |
 
-**Audit Rule**: Never mark more than **2–3 toolbar items** as `required` on a
+*(Need finer ordering within a tier? Use `init(higherThan:)` / `init(lowerThan:)` on `ToolbarItemVisibilityPriority` or `UIBarButtonItemVisibilityPriority`.)*
+
+**Audit Rule**: Never mark more than **2–3 toolbar items** as `.high` on a
 single screen; otherwise the rail crowds out tabs or forces awkward compression.
 
 ---
@@ -783,7 +787,7 @@ Document this choice explicitly in Section 2.2 of your
   Rail or cover content on compact outer displays.
 - **Fix**:
   1. **Preferred**: Promote the FAB action into the Vertical Side Rail as a
-     `required` primary toolbar item (e.g., Compose `square.and.pencil`).
+     `.high` priority primary toolbar item (e.g., Compose `square.and.pencil`).
   2. **If FAB must remain**: Anchor relative to `safeAreaLayoutGuide` (never raw
      screen edges) on the **opposite side** of the rail, with `≥ 16pt` inset.
 
@@ -889,7 +893,7 @@ never have to guess intent:
 
 | Badge | Example Annotation | What Dev Implements |
 |---|---|---|
-| `[RAIL]` | `[RAIL: Compose = required, Filter = optional]` | `ToolbarItem(placement:)` / `visibilityPriority` |
+| `[RAIL]` | `[RAIL: Compose = .high, Filter = .low]` | `.visibilityPriority(.high / .low)` / `UIBarButtonItem.visibilityPriority` |
 | `[COMPRESS]` | `[COMPRESS: Task-focused — keep toolbar]` | Bar compression behavior on compact heights |
 | `[LAYOUT]` | `[LAYOUT: NavigationSplitView (320pt / fluid)]` | Native container selection |
 | `[GRID]` | `[GRID: Even cols — 2 Outer / 4 Inner]` | Adaptive even-column calculation |
@@ -1178,7 +1182,7 @@ After completing the checklist, summarize:
 - **App Name**: [PM]
 - **Current Platforms**: [PM] (e.g., iPhone, iPad, Mac)
 - **Current iOS Version Support**: [PM]
-- **Target Duo SDK**: iOS 26+ (iPhone Duo)
+- **Target Duo SDK**: iOS 27.1+ / Xcode 27 (iPhone Duo)
 
 ### 1.2 Business Case
 - **Why convert now**: [PM]
@@ -1462,8 +1466,8 @@ the system Overflow `⋯` menu.
   - `control_type` (`tab` / `toolbar`)
   - `placement` (`visible_rail` / `overflow_menu`)
 - **Decision Trigger**: If an action in `overflow_menu` accounts for **> 15–20%**
-  of total taps on that screen, promote its `visibilityPriority` to `required` /
-  `high` in the next sprint.
+  of total taps on that screen, promote its `visibilityPriority` to `.high`
+  (or `init(higherThan:)`) in the next sprint.
 
 ### 2.5 `duo_split_view_action` *(Phase B)*
 Fired when users interact with a `NavigationSplitView` / `UISplitViewController`.
@@ -2757,7 +2761,7 @@ consistent, comparable reports across different apps and AI tools.
 **Product**: [App Name]
 **Input Analyzed**: [N] UI Screenshots ([list screen names])
 **Audit Date**: [Date]
-**Target Platform**: iPhone Duo (iOS 26+)
+**Target Platform**: iPhone Duo (iOS 27.1+ / Xcode 27)
 
 ---
 
@@ -2892,19 +2896,17 @@ action. Use it to translate PM findings into specific technical tasks.
 #### If using SwiftUI:
 ```swift
 // TabView automatically adapts to vertical rail on Duo.
-// Ensure tab items use Label with SF Symbols:
+// Use the modern Tab API with SF Symbols (iOS 18+ / iOS 27.1+):
 TabView {
-    HomeView()
-        .tabItem {
-            Label("Home", systemImage: "house.fill")
-        }
-    SearchView()
-        .tabItem {
-            Label("Search", systemImage: "magnifyingglass")
-        }
+    Tab("Home", systemImage: "house.fill") {
+        HomeView()
+    }
+    Tab("Search", systemImage: "magnifyingglass") {
+        SearchView()
+    }
 }
-// ✅ SF Symbols will display correctly in vertical rail
-// ❌ Avoid text-only labels — they truncate
+// ✅ SF Symbols display clearly in the Vertical Side Rail
+// ❌ Avoid text-only tabs or legacy .tabItem { Text(...) } — they truncate
 ```
 
 #### If using UIKit:
@@ -2921,25 +2923,28 @@ let homeTab = UITabBarItem(
 
 #### Toolbar Priority (Critical):
 ```swift
-// SwiftUI: Set visibility priority for toolbar items
+// SwiftUI (iOS 27.1+): Set ToolbarItemVisibilityPriority (.high / .automatic / .low)
 .toolbar {
     ToolbarItem(placement: .primaryAction) {
         Button("Compose", systemImage: "square.and.pencil") { }
     }
+    .visibilityPriority(.high)
+
     ToolbarItem(placement: .secondaryAction) {
         Button("Filter", systemImage: "line.3.horizontal.decrease") { }
     }
+    .visibilityPriority(.low)
 }
-// primaryAction = always visible in rail
-// secondaryAction = may overflow to ⋯ menu
+// .high = stays visible in the vertical rail longest
+// .low  = overflows into ToolbarOverflowMenu (⋯) first
 ```
 
 ```swift
-// UIKit: Set visibility priority
+// UIKit (iOS 27.1+): Set UIBarButtonItemVisibilityPriority (.high / .standard / .low)
 let composeButton = UIBarButtonItem(/* ... */)
-composeButton.visibilityPriority = .required  // Always visible
+composeButton.visibilityPriority = .high      // Preserved longest in rail
 let filterButton = UIBarButtonItem(/* ... */)
-filterButton.visibilityPriority = .optional   // May overflow
+filterButton.visibilityPriority = .low        // Overflows to ⋯ first
 ```
 
 ### Checklist
@@ -3006,21 +3011,23 @@ splitVC.preferredDisplayMode = .oneBesideSecondary
 ### What Engineering Needs to Do
 
 ```swift
-// ArrangementView is new in iOS 26 for iPhone Duo
-ArrangementView(.split) {
-    // Primary view (takes priority)
+// ArrangementView is introduced in iOS 27.1+ (Xcode 27) for iPhone Duo
+ArrangementView {
+    // Primary view (takes precedence)
     VideoPlayerView()
 } secondary: {
     // Secondary view
     CommentsListView()
 }
+.arrangementViewStyle(.split)
 
 // Overlay arrangement (layers when flat, side-by-side when folded):
-ArrangementView(.overlay) {
+ArrangementView {
     MapView()
 } secondary: {
     SearchResultsList()
 }
+.arrangementViewStyle(.overlay)
 ```
 
 ### Checklist
@@ -3169,7 +3176,7 @@ xcrun simctl boot "iPhone Duo"
 |------|---------|-------|
 | Split View | `NavigationSplitView` | `UISplitViewController` |
 | Arrangement View | `ArrangementView` | `UIArrangementViewController` |
-| Toolbar Priority | `.toolbar { ToolbarItem(placement:) }` | `UIBarButtonItem.visibilityPriority` |
+| Toolbar Priority | `.visibilityPriority(.high / .automatic / .low)` | `UIBarButtonItem.visibilityPriority` (`.high / .standard / .low`) |
 | Overflow Menu | `ToolbarOverflowMenu` | `additionalOverflowItems` |
 | Tab Bar | `TabView` (auto-adapts) | `UITabBarController` (auto-adapts) |
 | Safe Areas | `GeometryReader.safeAreaInsets` | `view.safeAreaInsets` |
@@ -3345,7 +3352,7 @@ and regression tests.
 ## 1. Test Environment Setup
 
 ### Required Tools
-- Xcode with iPhone Duo Simulator (iOS 26+)
+- Xcode 27+ with iPhone Duo Simulator (iOS 27.1+)
 - Physical iPhone Duo device (for final validation — simulator cannot fully
   replicate fold haptics and hinge angles)
 - Screen recording enabled for bug documentation
